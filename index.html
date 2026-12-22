@@ -9,20 +9,66 @@
 <body>
   <div class="bg-glow"></div>
 
+  <!-- MODAL EMERGENTE DE EVENTOS Y NOTICIAS IMPORTANTES -->
+  <div id="event-modal" class="modal-overlay hidden">
+    <div class="glass modal-card">
+      <div class="modal-badge" id="modal-category">CRISIS URGENTE</div>
+      <h2 id="modal-title">Título del evento</h2>
+      <p id="modal-meta" class="muted" style="margin-bottom:10px;"></p>
+      <p id="modal-desc" class="modal-desc"></p>
+      <div id="modal-options" class="event-opts"></div>
+    </div>
+  </div>
+
   <!-- PANTALLA DE INICIO -->
   <section id="start-screen" class="screen active">
     <div class="glass start-card">
       <h1>LA MONCLOA <span>SIMULATOR</span></h1>
       <p class="subtitle">Simulador político sistémico · Carga automática desde <code>/data/*.csv</code></p>
 
+      <!-- PASO 1: PERFIL DEL PRESIDENTE -->
+      <div class="start-box" style="margin-bottom:16px;">
+        <h3>1. Tu perfil como Presidente del Gobierno</h3>
+        <div class="pres-setup-grid">
+          <div>
+            <label>Nombre y apellidos del Presidente</label>
+            <input id="pres-name" type="text" placeholder="Ej. Alejandro Navarro" value="Alejandro Navarro" />
+            <p class="help-text">Este nombre aparecerá en los artículos de prensa, tertulias de TV, correos oficiales y redes sociales mediante la etiqueta <code>{PRESIDENTE}</code>.</p>
+          </div>
+          <div class="attr-setup">
+            <div class="attr-header">
+              <span>Reparte tus puntos de atributo</span>
+              <b id="points-left">Puntos restantes: 20</b>
+            </div>
+            <div class="attr-row">
+              <span title="Mejora el apoyo popular y la reacción en redes y prensa">Carisma: <b id="val-carisma">50</b></span>
+              <input id="attr-carisma" type="range" min="30" max="80" value="50" oninput="updatePresPoints('carisma')" />
+            </div>
+            <div class="attr-row">
+              <span title="Mejora la evolución del PIB, empleo y prima de riesgo">Economía: <b id="val-economia">50</b></span>
+              <input id="attr-economia" type="range" min="30" max="80" value="50" oninput="updatePresPoints('economia')" />
+            </div>
+            <div class="attr-row">
+              <span title="Facilita pactos con otros partidos y reduce tensiones territoriales">Negociación: <b id="val-negociacion">50</b></span>
+              <input id="attr-negociacion" type="range" min="30" max="80" value="50" oninput="updatePresPoints('negociacion')" />
+            </div>
+            <div class="attr-row">
+              <span title="Reduce el impacto de huelgas, crisis y escándalos internos">Mano Firme: <b id="val-firmeza">50</b></span>
+              <input id="attr-firmeza" type="range" min="30" max="80" value="50" oninput="updatePresPoints('firmeza')" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 2: PARTIDO -->
       <div class="start-grid">
         <div class="start-box">
-          <h3>Elige un partido real</h3>
+          <h3>2. Elige un partido real</h3>
           <div id="party-list" class="party-grid"></div>
         </div>
 
         <div class="start-box">
-          <h3>O crea tu propio partido</h3>
+          <h3>O funda tu propio partido</h3>
           <label>Nombre</label>
           <input id="custom-name" type="text" placeholder="Ej. Partido del Futuro" />
           <label>Siglas</label>
@@ -45,17 +91,17 @@
         <span id="party-badge" class="badge">PSOE</span>
         <div>
           <strong id="top-party-name">Gobierno de España</strong>
-          <small id="top-date">Semana 1 · Enero 2027</small>
+          <small id="top-date">Semana 1 · 22 de diciembre de 2026</small>
         </div>
       </div>
 
       <div class="kpis">
-        <div class="kpi"><span>Apoyo</span><b id="kpi-pop">34%</b></div>
-        <div class="kpi"><span>PIB</span><b id="kpi-pib">+1.8%</b></div>
-        <div class="kpi"><span>Paro</span><b id="kpi-paro">11.4%</b></div>
-        <div class="kpi"><span>Deuda</span><b id="kpi-deuda">107%</b></div>
-        <div class="kpi"><span>Tensión</span><b id="kpi-ten">38</b></div>
-        <div class="kpi"><span>Acciones</span><b id="kpi-act">3/3</b></div>
+        <div class="kpi" title="Intención de voto y aprobación media en España"><span>Apoyo</span><b id="kpi-pop">34%</b></div>
+        <div class="kpi" title="Crecimiento económico anual del Producto Interior Bruto"><span>PIB</span><b id="kpi-pib">+1.8%</b></div>
+        <div class="kpi" title="Porcentaje de población activa sin empleo"><span>Paro</span><b id="kpi-paro">11.4%</b></div>
+        <div class="kpi" title="Deuda pública total sobre el PIB"><span>Deuda</span><b id="kpi-deuda">107%</b></div>
+        <div class="kpi" title="Nivel de crispación social, protestas y huelgas (0-100)"><span>Tensión</span><b id="kpi-ten">38</b></div>
+        <div class="kpi" title="Acciones de gobierno disponibles esta semana (economía, impuestos, cambios)"><span>Acciones</span><b id="kpi-act">3/3</b></div>
       </div>
 
       <div class="turn-controls">
@@ -68,14 +114,19 @@
     <div class="layout">
       <nav class="glass sidebar">
         <button class="nav-btn active" data-tab="resumen">Resumen y Congreso</button>
-        <button class="nav-btn" data-tab="noticias">Noticias (Prensa y TV)</button>
+        <button class="nav-btn" data-tab="noticias">Prensa (Artículos)</button>
         <button class="nav-btn" data-tab="buzon">Buzón de Correos <span id="mail-count" class="pill">0</span></button>
         <button class="nav-btn" data-tab="ccaa">Autonomías (Mapa)</button>
         <button class="nav-btn" data-tab="economia">Economía y PGE</button>
         <button class="nav-btn" data-tab="ministros">Consejo de Ministros</button>
-        <button class="nav-btn" data-tab="medios">Medios y Redes</button>
+        <button class="nav-btn" data-tab="medios">TV y Redes (𝕏)</button>
         <button class="nav-btn" data-tab="calendario">Calendario</button>
         <hr />
+        <div class="pres-mini-card">
+          <small class="muted">Presidente:</small>
+          <strong id="sidebar-pres-name">-</strong>
+          <div id="sidebar-pres-stats" class="mini-stats-row"></div>
+        </div>
         <button class="btn small" onclick="saveGame()">Guardar partida</button>
         <button class="btn danger small" onclick="resetGame()">Nueva partida</button>
       </nav>
@@ -86,69 +137,75 @@
           <div class="grid-2">
             <div class="glass card">
               <h3>Congreso de los Diputados (350 escaños)</h3>
+              <p class="help-text">Se necesitan <b>176 escaños</b> para mayoría absoluta. Cada partido vota según su afinidad ideológica contigo y tu atributo de <b>Negociación</b>.</p>
               <svg id="hemiciclo" viewBox="0 0 420 230"></svg>
               <div id="congress-legend" class="legend"></div>
             </div>
             <div class="glass card">
-              <h3>Despacho de crisis / Eventos urgentes</h3>
-              <div id="event-container">
-                <p class="muted">Sin crisis urgente esta semana. Avanza el turno para ver qué sucede.</p>
+              <h3>Situación del Gobierno</h3>
+              <div id="summary-explanations" class="info-stack"></div>
+              <hr />
+              <div id="pending-decision-box">
+                <p class="muted">No hay ninguna crisis bloqueando el turno. Pulsa <b>+1 Sem</b> para avanzar la legislatura.</p>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 2. NOTICIAS (PERIÓDICO Y TV) -->
+        <!-- 2. NOTICIAS (SOLO PRENSA CON ARTÍCULOS DETALLADOS) -->
         <section id="tab-noticias" class="tab">
-          <div class="grid-2">
+          <div class="press-layout">
             <div class="glass card">
-              <h3>Titulares del día (Prensa escrita)</h3>
+              <h3>Ediciones del día</h3>
+              <p class="help-text">Selecciona un titular para leer el artículo completo.</p>
               <div id="news-papers-list"></div>
             </div>
-            <div class="glass card">
-              <h3>Televisión y Tertulias</h3>
-              <div id="tv-shows-list"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 3. BUZÓN DE CORREOS -->
-        <section id="tab-buzon" class="tab">
-          <div class="grid-2">
-            <div class="glass card">
-              <h3>Bandeja de entrada</h3>
-              <div id="mail-list"></div>
-            </div>
-            <div class="glass card">
-              <h3>Lectura del correo</h3>
-              <div id="mail-viewer">
-                <p class="muted">Selecciona un correo de la izquierda para leerlo y responder.</p>
+            <div class="glass card article-reader">
+              <div id="article-full-view">
+                <p class="muted">Haz clic en cualquier artículo de la izquierda para leer la crónica completa.</p>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 4. AUTONOMÍAS -->
-        <section id="tab-ccaa" class="tab">
-          <div class="glass card">
-            <h3>Resumen de España</h3>
-            <div class="kpis" style="justify-content:flex-start;margin-top:8px;">
-              <div class="kpi"><span>Población</span><b>48.6 M</b></div>
-              <div class="kpi"><span>Autonomías</span><b>17 + 2</b></div>
-              <div class="kpi"><span>Provincias</span><b>50</b></div>
-              <div class="kpi"><span>Escaños</span><b>350</b></div>
+        <!-- 3. BUZÓN DE CORREOS (BANDEJA ESTRECHA + LECTURA GRANDE) -->
+        <section id="tab-buzon" class="tab">
+          <div class="mail-layout">
+            <div class="glass card mail-sidebar-card">
+              <h3>Bandeja</h3>
+              <div id="mail-list"></div>
+            </div>
+            <div class="glass card mail-reader-card">
+              <div id="mail-viewer">
+                <p class="muted">Selecciona un correo de la bandeja para leerlo en grande.</p>
+              </div>
             </div>
           </div>
-          <div class="grid-2">
+        </section>
+
+        <!-- 4. AUTONOMÍAS (MAPA REAL INTERACTIVO) -->
+        <section id="tab-ccaa" class="tab">
+          <div class="glass card">
+            <div class="map-toolbar">
+              <div>
+                <h3>Mapa Interactivo de España</h3>
+                <p class="help-text">Haz clic en cualquier comunidad para ver su población, apoyo, tensión y provincias.</p>
+              </div>
+              <div class="map-modes">
+                <button class="btn small primary" id="mode-party" onclick="setMapMode('party')">Color por partido</button>
+                <button class="btn small" id="mode-apoyo" onclick="setMapMode('apoyo')">Apoyo al Gob.</button>
+                <button class="btn small" id="mode-tension" onclick="setMapMode('tension')">Tensión social</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2-wide">
             <div class="glass card">
-              <h3>Mapa Interactivo de Comunidades</h3>
-              <p class="muted">Haz clic en cualquier comunidad para ver sus provincias y datos.</p>
-              <div id="ccaa-map-grid" class="ccaa-map-grid"></div>
+              <svg id="spain-map" viewBox="0 0 660 470"></svg>
             </div>
             <div class="glass card">
               <div id="ccaa-detail">
-                <h3>Selecciona una comunidad</h3>
-                <p class="muted">Aquí aparecerá su bandera, población, apoyo, tensión y el desglose por provincias.</p>
+                <h3>Selecciona una comunidad en el mapa</h3>
+                <p class="muted">Al pulsar sobre una región verás su bandera, el partido dominante, el apoyo al Gobierno, la tensión social y el desglose por provincias.</p>
               </div>
             </div>
           </div>
@@ -158,15 +215,17 @@
         <section id="tab-economia" class="tab">
           <div class="glass card">
             <h3>Cuadro Macroeconómico Profundo</h3>
-            <div id="macro-grid" class="grid-4"></div>
+            <p class="help-text">El rendimiento de estos indicadores cambia cada semana según tus <b>Presupuestos</b>, tu atributo de <b>Economía</b> y la competencia de tu <b>Ministro/a de Hacienda</b>.</p>
+            <div id="macro-grid" class="grid-3"></div>
           </div>
           <div class="glass card">
             <h3>Presupuestos Generales del Estado (PGE) e Impuestos</h3>
+            <p class="help-text">Modificar una partida consume 1 acción semanal. Revisa la explicación de cada barra antes de aprobar el cambio.</p>
             <div id="sliders-container" class="sliders-grid"></div>
             <hr />
-            <h4>Crear nuevo impuesto</h4>
+            <h4>Crear nuevo impuesto por decreto</h4>
             <div class="inline-form">
-              <input id="new-tax-name" type="text" placeholder="Ej. Impuesto a grandes fortunas / Tasa turística" />
+              <input id="new-tax-name" type="text" placeholder="Ej. Tasa turística / Impuesto a grandes fortunas" />
               <input id="new-tax-rate" type="number" step="0.5" placeholder="% o valor" style="width:120px;" />
               <button class="btn primary" onclick="createNewTax()">Aprobar impuesto (-1 acción)</button>
             </div>
@@ -177,21 +236,23 @@
         <section id="tab-ministros" class="tab">
           <div class="glass card">
             <h3>Consejo de Ministros Actual</h3>
+            <p class="help-text"><b>Cómo influyen sus atributos:</b> La <i>Competencia</i> mejora el área económica/social de su ministerio; el <i>Carisma</i> amortigua las críticas en prensa; la <i>Lealtad</i> evita filtraciones y dimisiones; el <i>Riesgo UCO</i> es la probabilidad semanal de que salte una trama de corrupción en su cartera.</p>
             <div id="ministers-grid" class="grid-3"></div>
           </div>
           <div class="glass card">
-            <h3>Candidatos de tu partido (Banquillo)</h3>
-            <p class="muted">Haz clic en un candidato para sustituir al ministro de esa cartera.</p>
+            <h3>Cantera de candidatos de tu partido</h3>
+            <p class="help-text">Hacer un cambio de ministro consume 1 acción semanal. Compara sus atributos antes de relevar al actual.</p>
             <div id="candidates-grid" class="grid-3"></div>
           </div>
         </section>
 
-        <!-- 7. MEDIOS Y REDES -->
+        <!-- 7. MEDIOS Y REDES (TV + TWITTER/X) -->
         <section id="tab-medios" class="tab">
           <div class="grid-2-wide">
             <div class="glass card">
-              <h3>Portadas y Artículos</h3>
-              <div id="media-articles"></div>
+              <h3>Televisión, Tertulias y Censura</h3>
+              <p class="help-text">Censurar una cadena reduce su impacto inmediato en tu apoyo, pero <b>dispara la tensión social</b> y provoca críticas internacionales y en redes.</p>
+              <div id="tv-shows-list"></div>
             </div>
             <div class="glass card x-panel">
               <h3 style="margin-bottom:10px;">𝕏 · Tendencias en España</h3>
@@ -204,7 +265,7 @@
         <section id="tab-calendario" class="tab">
           <div class="glass card">
             <h3>Calendario y Hemeroteca de la Legislatura</h3>
-            <p class="muted">Repasa todas las decisiones, eventos y noticias de semanas anteriores.</p>
+            <p class="help-text">Registro histórico de cada decisión, crisis, nombramiento y avance semanal.</p>
             <div id="calendar-log" class="timeline"></div>
           </div>
         </section>
