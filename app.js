@@ -1,4 +1,4 @@
-// --- CARGA AUTOMÁTICA DESDE GITHUB (/data/*.csv) CON RESPALDO POR DEFECTO ---
+// --- CARGA AUTOMÁTICA DESDE GITHUB (/data/*.csv) ---
 async function tryLoadCSV(path) {
   try {
     const res = await fetch(path);
@@ -19,21 +19,29 @@ async function tryLoadCSV(path) {
 // --- CALENDARIO REAL ---
 function getFormattedDate(isoDate) {
   const d = new Date(isoDate + 'T12:00:00');
-  return d.toLocaleDateString('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  });
+  return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
-
 function advanceDateByDays(isoDate, days) {
   const d = new Date(isoDate + 'T12:00:00');
   d.setDate(d.getDate() + days);
   return d.toISOString().split('T')[0];
 }
 
-// --- DATOS POR DEFECTO (RESPALDO SI NO HAY CSV EN /data/) ---
+// --- MOTOR DE PLANTILLAS DINÁMICAS ({PRESIDENTE}, {PARTIDO}, {CCAA}, {MINISTRO}, {EVENTO}) ---
+function fillTemplate(text, extra = {}) {
+  if (!text) return '';
+  const randomCCAA = state.ccaa[Math.floor(Math.random() * state.ccaa.length)]?.name || 'España';
+  const randomMin = state.ministers[Math.floor(Math.random() * state.ministers.length)]?.name || 'el ministro';
+  return text
+    .replaceAll('{PRESIDENTE}', state.president.name || 'el Presidente')
+    .replaceAll('{PARTIDO}', state.party?.abbr || 'el Gobierno')
+    .replaceAll('{PARTIDO_NOMBRE}', state.party?.name || 'el Gobierno')
+    .replaceAll('{CCAA}', extra.ccaa || randomCCAA)
+    .replaceAll('{MINISTRO}', extra.ministro || randomMin)
+    .replaceAll('{EVENTO}', extra.evento || 'la situación actual');
+}
+
+// --- DATOS POR DEFECTO ---
 const DEFAULT_PARTIES = [
   { id: 'PSOE', name: 'Partido Socialista', abbr: 'PSOE', color: '#e11d48', seats: 121, ideo: -35 },
   { id: 'PP', name: 'Partido Popular', abbr: 'PP', color: '#2563eb', seats: 137, ideo: 40 },
@@ -46,51 +54,88 @@ const DEFAULT_PARTIES = [
   { id: 'OTROS', name: 'BNG / CC / UPN', abbr: 'OTR', color: '#94a3b8', seats: 3, ideo: 0 }
 ];
 
+// Coordenadas simplificadas pero fieles de la geografía española para el mapa SVG
+const SPAIN_PATHS = {
+  'Galicia': 'M72,58 L138,52 L145,112 L95,122 L66,95 Z',
+  'Asturias': 'M138,52 L222,50 L225,82 L142,84 Z',
+  'Cantabria': 'M222,50 L272,52 L268,84 L225,82 Z',
+  'País Vasco': 'M272,52 L318,56 L312,92 L268,84 Z',
+  'Navarra': 'M318,56 L360,64 L352,120 L312,110 L312,92 Z',
+  'La Rioja': 'M276,94 L322,102 L316,126 L272,118 Z',
+  'Aragón': 'M352,80 L432,88 L426,204 L344,196 L352,120 Z',
+  'Cataluña': 'M432,88 L545,86 L535,168 L446,192 L426,170 Z',
+  'Castilla y León': 'M142,84 L276,94 L272,118 L316,126 L312,188 L178,194 L145,112 Z',
+  'C. de Madrid': 'M252,190 L300,192 L296,232 L250,228 Z',
+  'C.-La Mancha': 'M220,228 L344,196 L378,248 L342,302 L222,292 Z',
+  'Extremadura': 'M118,214 L220,228 L222,310 L126,316 Z',
+  'C. Valenciana': 'M378,218 L434,210 L446,316 L382,324 L378,248 Z',
+  'R. de Murcia': 'M342,302 L396,312 L386,356 L336,348 Z',
+  'Andalucía': 'M126,316 L336,308 L348,368 L228,412 L152,386 Z',
+  'Illes Balears': 'M498,256 L542,248 L548,274 L504,282 Z',
+  'Canarias': 'M76,398 L138,390 L144,432 L80,440 Z',
+  'Ceuta': 'M208,426 L224,426 L224,440 L208,440 Z',
+  'Melilla': 'M266,436 L282,436 L282,450 L266,450 Z'
+};
+
 const DEFAULT_CCAA = [
-  { name: 'Andalucía', seats: 61, pop: '8.6 M', apoyo: 34, tension: 40, flag: '#007a3d', provs: ['Almería','Cádiz','Córdoba','Granada','Huelva','Jaén','Málaga','Sevilla'] },
-  { name: 'Cataluña', seats: 48, pop: '8.0 M', apoyo: 38, tension: 56, flag: '#f1bf00', provs: ['Barcelona','Girona','Lleida','Tarragona'] },
-  { name: 'C. de Madrid', seats: 37, pop: '7.0 M', apoyo: 28, tension: 52, flag: '#c60b1e', provs: ['Madrid'] },
-  { name: 'C. Valenciana', seats: 33, pop: '5.3 M', apoyo: 35, tension: 44, flag: '#f1bf00', provs: ['Alicante','Castellón','Valencia'] },
-  { name: 'Castilla y León', seats: 31, pop: '2.4 M', apoyo: 29, tension: 36, flag: '#c60b1e', provs: ['Ávila','Burgos','León','Palencia','Salamanca','Segovia','Soria','Valladolid','Zamora'] },
-  { name: 'Galicia', seats: 23, pop: '2.7 M', apoyo: 31, tension: 34, flag: '#009fe3', provs: ['A Coruña','Lugo','Ourense','Pontevedra'] },
-  { name: 'C.-La Mancha', seats: 21, pop: '2.1 M', apoyo: 39, tension: 34, flag: '#9d2235', provs: ['Albacete','Ciudad Real','Cuenca','Guadalajara','Toledo'] },
-  { name: 'País Vasco', seats: 18, pop: '2.2 M', apoyo: 37, tension: 39, flag: '#009b48', provs: ['Álava','Gipuzkoa','Bizkaia'] },
-  { name: 'Canarias', seats: 15, pop: '2.2 M', apoyo: 35, tension: 48, flag: '#0055a4', provs: ['Las Palmas','Santa Cruz de Tenerife'] },
-  { name: 'Aragón', seats: 13, pop: '1.3 M', apoyo: 36, tension: 32, flag: '#fcdd09', provs: ['Huesca','Teruel','Zaragoza'] },
-  { name: 'R. de Murcia', seats: 10, pop: '1.6 M', apoyo: 27, tension: 41, flag: '#9b1c2c', provs: ['Murcia'] },
-  { name: 'Extremadura', seats: 9, pop: '1.0 M', apoyo: 40, tension: 33, flag: '#00a651', provs: ['Badajoz','Cáceres'] },
-  { name: 'Illes Balears', seats: 8, pop: '1.2 M', apoyo: 33, tension: 45, flag: '#6c2c91', provs: ['Baleares'] },
-  { name: 'Asturias', seats: 7, pop: '1.0 M', apoyo: 42, tension: 35, flag: '#0066b3', provs: ['Asturias'] },
-  { name: 'Cantabria', seats: 5, pop: '0.6 M', apoyo: 32, tension: 30, flag: '#d52b1e', provs: ['Cantabria'] },
-  { name: 'Navarra', seats: 5, pop: '0.7 M', apoyo: 39, tension: 30, flag: '#ce1126', provs: ['Navarra'] },
-  { name: 'La Rioja', seats: 4, pop: '0.3 M', apoyo: 33, tension: 28, flag: '#009639', provs: ['La Rioja'] },
-  { name: 'Ceuta', seats: 1, pop: '83k', apoyo: 30, tension: 50, flag: '#111827', provs: ['Ceuta'] },
-  { name: 'Melilla', seats: 1, pop: '85k', apoyo: 29, tension: 55, flag: '#0ea5e9', provs: ['Melilla'] }
+  { name: 'Andalucía', seats: 61, pop: '8.6 M', apoyo: 34, tension: 40, dominant: 'PP', flag: '#007a3d', provs: ['Almería','Cádiz','Córdoba','Granada','Huelva','Jaén','Málaga','Sevilla'] },
+  { name: 'Cataluña', seats: 48, pop: '8.0 M', apoyo: 38, tension: 56, dominant: 'PSOE', flag: '#f1bf00', provs: ['Barcelona','Girona','Lleida','Tarragona'] },
+  { name: 'C. de Madrid', seats: 37, pop: '7.0 M', apoyo: 28, tension: 52, dominant: 'PP', flag: '#c60b1e', provs: ['Madrid'] },
+  { name: 'C. Valenciana', seats: 33, pop: '5.3 M', apoyo: 35, tension: 44, dominant: 'PP', flag: '#f1bf00', provs: ['Alicante','Castellón','Valencia'] },
+  { name: 'Castilla y León', seats: 31, pop: '2.4 M', apoyo: 29, tension: 36, dominant: 'PP', flag: '#c60b1e', provs: ['Ávila','Burgos','León','Palencia','Salamanca','Segovia','Soria','Valladolid','Zamora'] },
+  { name: 'Galicia', seats: 23, pop: '2.7 M', apoyo: 31, tension: 34, dominant: 'PP', flag: '#009fe3', provs: ['A Coruña','Lugo','Ourense','Pontevedra'] },
+  { name: 'C.-La Mancha', seats: 21, pop: '2.1 M', apoyo: 39, tension: 34, dominant: 'PSOE', flag: '#9d2235', provs: ['Albacete','Ciudad Real','Cuenca','Guadalajara','Toledo'] },
+  { name: 'País Vasco', seats: 18, pop: '2.2 M', apoyo: 37, tension: 39, dominant: 'PNV', flag: '#009b48', provs: ['Álava','Gipuzkoa','Bizkaia'] },
+  { name: 'Canarias', seats: 15, pop: '2.2 M', apoyo: 35, tension: 48, dominant: 'PSOE', flag: '#0055a4', provs: ['Las Palmas','Santa Cruz de Tenerife'] },
+  { name: 'Aragón', seats: 13, pop: '1.3 M', apoyo: 36, tension: 32, dominant: 'PP', flag: '#fcdd09', provs: ['Huesca','Teruel','Zaragoza'] },
+  { name: 'R. de Murcia', seats: 10, pop: '1.6 M', apoyo: 27, tension: 41, dominant: 'VOX', flag: '#9b1c2c', provs: ['Murcia'] },
+  { name: 'Extremadura', seats: 9, pop: '1.0 M', apoyo: 40, tension: 33, dominant: 'PSOE', flag: '#00a651', provs: ['Badajoz','Cáceres'] },
+  { name: 'Illes Balears', seats: 8, pop: '1.2 M', apoyo: 33, tension: 45, dominant: 'PP', flag: '#6c2c91', provs: ['Baleares'] },
+  { name: 'Asturias', seats: 7, pop: '1.0 M', apoyo: 42, tension: 35, dominant: 'PSOE', flag: '#0066b3', provs: ['Asturias'] },
+  { name: 'Cantabria', seats: 5, pop: '0.6 M', apoyo: 32, tension: 30, dominant: 'PP', flag: '#d52b1e', provs: ['Cantabria'] },
+  { name: 'Navarra', seats: 5, pop: '0.7 M', apoyo: 39, tension: 30, dominant: 'PSOE', flag: '#ce1126', provs: ['Navarra'] },
+  { name: 'La Rioja', seats: 4, pop: '0.3 M', apoyo: 33, tension: 28, dominant: 'PP', flag: '#009639', provs: ['La Rioja'] },
+  { name: 'Ceuta', seats: 1, pop: '83k', apoyo: 30, tension: 50, dominant: 'PP', flag: '#111827', provs: ['Ceuta'] },
+  { name: 'Melilla', seats: 1, pop: '85k', apoyo: 29, tension: 55, dominant: 'PP', flag: '#0ea5e9', provs: ['Melilla'] }
 ];
 
 const DEFAULT_EVENTS = [
   {
-    id: 'EV1', title: 'Apagón en el corredor eléctrico peninsular',
-    desc: 'Un fallo en la red de alta tensión deja sin luz a tres comunidades durante horas.',
+    id: 'EV1', category: 'ENERGÍA · URGENTE',
+    title: 'Apagón en el corredor eléctrico en {CCAA}',
+    desc: 'Un fallo en la red de alta tensión deja sin luz a cientos de miles de ciudadanos. Los hospitales operan con generadores y la oposición exige la comparecencia inmediata de {PRESIDENTE}.',
     options: [
-      { label: 'Intervenir temporalmente la red (+4 Apoyo / -0.3% PIB)', pop: 4, pib: -0.3, ten: -5 },
-      { label: 'Sancionar a las eléctricas (+2 Apoyo / +0.1% PIB)', pop: 2, pib: 0.1, ten: 4 }
+      { label: 'Intervenir temporalmente la red eléctrica (+4 Apoyo, -0.3% PIB, -6 Tensión)', pop: 4, pib: -0.3, ten: -6 },
+      { label: 'Abrir investigación y sancionar a las eléctricas (+2 Apoyo, +0.1% PIB, +3 Tensión)', pop: 2, pib: 0.1, ten: 3 },
+      { label: 'Rescatar la red con fondos públicos (-2 Apoyo, -0.4% PIB, -4 Tensión)', pop: -2, pib: -0.4, ten: -4 }
     ]
   },
   {
-    id: 'EV2', title: 'La UCO investiga contratos en un ministerio',
-    desc: 'Un juzgado abre diligencias por presuntas mordidas en contratos públicos.',
+    id: 'EV2', category: 'CORRUPCIÓN · UCO',
+    title: 'La UCO investiga contratos en el ministerio de {MINISTRO}',
+    desc: 'Un juzgado de instrucción abre diligencias por presuntas mordidas en contratos públicos. La prensa prepara portadas explosivas contra {PARTIDO}.',
     options: [
-      { label: 'Cesar al alto cargo (+2 Apoyo / +4 Tensión)', pop: 2, pib: 0, ten: 4 },
-      { label: 'Cerrar filas y negarlo (-6 Apoyo / +12 Tensión)', pop: -6, pib: 0, ten: 12 }
+      { label: 'Cesar de inmediato a {MINISTRO} (+2 Apoyo, +3 Tensión interna)', pop: 2, pib: 0, ten: 3 },
+      { label: 'Cerrar filas y defender su inocencia (-6 Apoyo, +12 Tensión)', pop: -6, pib: 0, ten: 12 },
+      { label: 'Anunciar una comisión de investigación en el Congreso (+1 Apoyo, +6 Tensión)', pop: 1, pib: 0, ten: 6 }
     ]
   },
   {
-    id: 'EV3', title: 'Huelga de transportistas',
-    desc: 'Bloqueos en mercas y puertos por el precio del combustible.',
+    id: 'EV3', category: 'HUELGA · ECONOMÍA',
+    title: 'Huelga de transportistas bloquea accesos en {CCAA}',
+    desc: 'Las asociaciones del transporte exigen rebajas fiscales al combustible. Hay riesgo de desabastecimiento si no se resuelve esta semana.',
     options: [
-      { label: 'Bonificar 20 cts/litro (+3 Apoyo / -0.2% PIB / -10 Tensión)', pop: 3, pib: -0.2, ten: -10 },
-      { label: 'Mantener firmeza (-4 Apoyo / +8 Tensión)', pop: -4, pib: 0.1, ten: 8 }
+      { label: 'Bonificar 20 cts/litro (+3 Apoyo, -0.2% PIB, -10 Tensión)', pop: 3, pib: -0.2, ten: -10 },
+      { label: 'Mantener firmeza y negociar mínimos (-4 Apoyo, +8 Tensión)', pop: -4, pib: 0.1, ten: 8 }
+    ]
+  },
+  {
+    id: 'EV4', category: 'TERRITORIAL',
+    title: 'Pulso autonómico desde {CCAA}',
+    desc: 'El gobierno autonómico exige una revisión urgente del sistema de financiación y amenaza con bloquear los presupuestos en el Senado.',
+    options: [
+      { label: 'Ceder un paquete de inversiones (-0.2% PIB, +3 Apoyo local, -5 Tensión)', pop: 2, pib: -0.2, ten: -5 },
+      { label: 'Rechazar el ultimátum y acudir al Constitucional (-2 Apoyo, +7 Tensión)', pop: -2, pib: 0, ten: 7 }
     ]
   }
 ];
@@ -99,59 +144,84 @@ let state = {
   week: 1,
   currentDate: '2026-12-22',
   maxActionsPerWeek: 3,
+  mapMode: 'party',
+  pendingEvent: null,
+  president: { name: 'Alejandro Navarro', carisma: 50, economia: 50, negociacion: 50, firmeza: 50 },
   party: null,
   parties: structuredClone(DEFAULT_PARTIES),
   ccaa: structuredClone(DEFAULT_CCAA),
   events: structuredClone(DEFAULT_EVENTS),
   pop: 34, pib: 1.8, paro: 11.4, inf: 2.6, deuda: 107.2, deficit: -3.1, prima: 78, tension: 38, actions: 3,
   sliders: [
-    { id: 'IRPF', label: 'IRPF (Renta)', val: 22, min: 10, max: 45, desc: 'Subirlo reduce déficit y frena consumo pero baja el apoyo de clases medias.' },
-    { id: 'IVA', label: 'IVA general', val: 21, min: 15, max: 25, desc: 'Recaudación rápida; subirlo encarece la cesta de la compra y dispara la inflación.' },
-    { id: 'SOC', label: 'Imp. Sociedades', val: 25, min: 10, max: 35, desc: 'Afecta a la inversión empresarial y recaudación.' },
-    { id: 'SAN', label: 'Gasto en Sanidad', val: 68, min: 40, max: 100, desc: 'Mejora el apoyo social y reduce la tensión.' },
-    { id: 'DEF', label: 'Defensa (% PIB)', val: 1.5, min: 0.8, max: 3.5, desc: 'Compromisos OTAN y seguridad exterior.' }
+    { id: 'IRPF', label: 'IRPF (Renta)', val: 22, min: 10, max: 45, desc: 'Impuesto sobre el salario. Subirlo reduce déficit y frena la inflación, pero baja el apoyo de las clases medias.' },
+    { id: 'IVA', label: 'IVA general', val: 21, min: 15, max: 25, desc: 'Impuesto al consumo. Recaudación muy rápida, pero encarece la cesta de la compra y dispara la inflación.' },
+    { id: 'SOC', label: 'Imp. Sociedades', val: 25, min: 10, max: 35, desc: 'Impuesto a beneficios empresariales. Subirlo recauda más pero puede frenar inversión y empleo.' },
+    { id: 'SAN', label: 'Gasto en Sanidad', val: 68, min: 40, max: 100, desc: 'Mejora la sanidad pública y el apoyo ciudadano, pero aumenta la deuda pública.' },
+    { id: 'DEF', label: 'Defensa (% PIB)', val: 1.5, min: 0.8, max: 3.5, desc: 'Cumple compromisos con la OTAN y mejora tu imagen exterior, aunque tiene coste presupuestario.' }
   ],
   ministers: [
-    { name: 'Elena Vargas', role: 'Hacienda', loyalty: 85, risk: 10, status: 'Activa', foto: '' },
-    { name: 'Marcos Serrano', role: 'Interior', loyalty: 70, risk: 32, status: 'Rumor UCO', foto: '' },
-    { name: 'Lucía Navarro', role: 'Sanidad', loyalty: 80, risk: 6, status: 'Activa', foto: '' }
+    { name: 'Elena Vargas', role: 'Hacienda', competencia: 84, carisma: 58, loyalty: 85, risk: 10, status: 'Activa', foto: '' },
+    { name: 'Marcos Serrano', role: 'Interior', competencia: 70, carisma: 52, loyalty: 70, risk: 32, status: 'Rumor UCO', foto: '' },
+    { name: 'Lucía Navarro', role: 'Sanidad', competencia: 78, carisma: 68, loyalty: 80, risk: 6, status: 'Activa', foto: '' }
   ],
   candidates: [
-    { name: 'Javier Morales', role: 'Hacienda', loyalty: 90, risk: 5, trait: 'Técnico fiscal', foto: '' },
-    { name: 'Carmen Ruiz', role: 'Interior', loyalty: 75, risk: 8, trait: 'Exfiscal', foto: '' },
-    { name: 'Diego Sanz', role: 'Sanidad', loyalty: 82, risk: 12, trait: 'Gestor autonómico', foto: '' }
+    { name: 'Javier Morales', role: 'Hacienda', competencia: 90, carisma: 45, loyalty: 88, risk: 5, trait: 'Técnico fiscal', foto: '' },
+    { name: 'Carmen Ruiz', role: 'Interior', competencia: 86, carisma: 62, loyalty: 76, risk: 8, trait: 'Exfiscal', foto: '' },
+    { name: 'Diego Sanz', role: 'Sanidad', competencia: 75, carisma: 79, loyalty: 82, risk: 12, trait: 'Gestor autonómico', foto: '' }
   ],
   mails: [
-    { id: 1, from: 'Comisión Europea (Bruselas)', subject: 'Aviso sobre senda de déficit', body: 'Sr. Presidente, recordamos que el déficit debe converger por debajo del 3% para mantener el próximo tramo de fondos europeos.', unread: true },
-    { id: 2, from: 'Gabinete de Presidencia', subject: 'Informe semanal de encuestas', body: 'La estabilidad parlamentaria depende de mantener buena relación con los socios y contener la inflación.', unread: true }
+    { id: 1, from: 'Comisión Europea (Bruselas)', subject: 'Aviso formal sobre la senda de déficit', body: 'Estimado Presidente:\n\nDesde la Dirección General de Asuntos Económicos de la Comisión Europea le recordamos que el déficit público de España debe mantenerse bajo control para desbloquear el próximo tramo de los fondos de recuperación.\n\nUn saludo cordial,\nComisión Europea.', unread: true },
+    { id: 2, from: 'Gabinete de La Moncloa', subject: 'Bienvenida y prioridades de la legislatura', body: 'Sr. Presidente:\n\nYa tiene operativo el despacho. Le recomendamos revisar los atributos de su Consejo de Ministros en la pestaña correspondiente y estar atento a las ventanas emergentes de crisis: no podrá avanzar la semana si hay una decisión urgente pendiente.\n\nSus atributos personales influirán directamente en el éxito de sus medidas.', unread: true }
   ],
   medias: [
-    { id: 'MED1', name: 'El Diario Nacional', type: 'PERIODICO', ideo: -25, status: 'ACTIVO' },
-    { id: 'MED2', name: 'La Razón Política', type: 'PERIODICO', ideo: 45, status: 'ACTIVO' },
-    { id: 'MED3', name: 'Canal 24h', type: 'TV', ideo: 0, status: 'ACTIVO' }
+    { id: 'MED1', name: 'Canal 24h', type: 'TV', ideo: 0, status: 'ACTIVO' },
+    { id: 'MED2', name: 'La Sexta Noticias', type: 'TV', ideo: -30, status: 'ACTIVO' },
+    { id: 'MED3', name: 'Antena Política', type: 'TV', ideo: 35, status: 'ACTIVO' }
   ],
-  mediaPeople: [],
-  verifiedAccounts: [
-    { name: 'Carlos Sánchez', handle: '@csanchez_pol', foto: '', ideo: -20, frase_critica: 'Esto no se sostiene otra semana en el Congreso.', frase_apoyo: 'Buena jugada política en el momento justo.' }
-  ],
-  papers: [
-    { name: 'El Diario Nacional', ideo: 'Centro-Izq', headline: 'Comienza la legislatura con los Presupuestos en el punto de mira' },
-    { name: 'La Razón Política', ideo: 'Derecha', headline: 'La oposición exige explicaciones inmediatas desde el primer pleno' }
+  mediaArticles: [
+    {
+      paper: 'El Diario Nacional', ideo: 'Centro-Izquierda', author: 'Carlos Sánchez',
+      headline: 'La nueva etapa en La Moncloa arranca con los Presupuestos como primer examen',
+      lead: '{PRESIDENTE} asume el reto de mantener la estabilidad parlamentaria mientras las comunidades autónomas reclaman más financiación.',
+      body: 'El Palacio de La Moncloa inicia una legislatura marcada por la fragmentación del Congreso. Según fuentes próximas a {PARTIDO}, el equipo económico trabaja ya en ajustar el IRPF y el gasto en Sanidad sin disparar la prima de riesgo.\n\nEn el flanco territorial, el pulso con comunidades como {CCAA} obligará al presidente a emplear todo su capital de negociación durante las próximas semanas.'
+    },
+    {
+      paper: 'La Razón Política', ideo: 'Derecha', author: 'Isabel Torres',
+      headline: 'La oposición pone en duda el margen de maniobra de {PRESIDENTE}',
+      lead: 'Desde el principal partido de la oposición advierten de que no darán un cheque en blanco al Gobierno.',
+      body: 'El hemiciclo se ha convertido en un tablero de alta tensión desde el primer día. Las fuentes parlamentarias consultadas aseguran que cualquier tropiezo de {MINISTRO} o una nueva subida fiscal podría activar una ofensiva política en el Congreso y en el Senado.'
+    }
   ],
   tv: [
-    { channel: 'Canal 24h', show: 'La Noche Política', guest: 'Análisis de la estabilidad en el Congreso' },
-    { channel: 'La Sexta Noticias', show: 'Debate Económico', guest: '¿Subirán los impuestos en los próximos PGE?' }
+    { channel: 'Canal 24h', show: 'La Noche Política', guest: 'Análisis de la estabilidad en el Congreso tras los primeros movimientos de {PRESIDENTE}.' },
+    { channel: 'La Sexta Noticias', show: 'Debate Económico', guest: '¿Subirán los impuestos? Mesa redonda sobre la gestión de Hacienda.' }
   ],
-  tweets: [
-    { name: 'Carlos Sánchez', handle: '@csanchez_pol', foto: '', verified: true, text: 'Primera semana clave en La Moncloa. Toca ver si los socios aguantan el pulso.', likes: 4120, replies: 580, rt: 910, views: '148K' },
-    { name: 'Vecino del 4º', handle: '@vecino4to_', foto: '', verified: false, text: 'Que bajen el alquiler y se dejen de peleas en el Congreso 🙄', likes: 890, replies: 74, rt: 130, views: '19.2K' }
+  verifiedAccounts: [
+    { name: 'Carlos Sánchez', handle: '@csanchez_pol', foto: '', frase_critica: 'Mucho ruido en {PARTIDO} esta semana. {PRESIDENTE} va a tener que dar explicaciones.', frase_apoyo: 'Buena jugada política de {PRESIDENTE} en el momento justo.' },
+    { name: 'Economía al Día', handle: '@economia_esp', foto: '', frase_critica: 'Los mercados miran con recelo el déficit tras lo ocurrido en {CCAA}.', frase_apoyo: 'Calma relativa en la prima de riesgo tras el último movimiento del Gobierno.' }
   ],
+  tweets: [],
   calendar: [{ date: getFormattedDate('2026-12-22'), week: 1, text: 'Toma de posesión en el Palacio de La Moncloa.' }]
 };
 
-// --- INICIALIZACIÓN: CARGA LOS 9 ARCHIVOS CSV ---
+// --- PUNTOS DE ATRIBUTO DEL PRESIDENTE ---
+function updatePresPoints(changed) {
+  const keys = ['carisma', 'economia', 'negociacion', 'firmeza'];
+  const totalBase = 220; // 4 * 50 + 20 puntos extra
+  let sum = keys.reduce((acc, k) => acc + Number(document.getElementById('attr-' + k).value), 0);
+  if (sum > totalBase) {
+    const excess = sum - totalBase;
+    const el = document.getElementById('attr-' + changed);
+    el.value = Number(el.value) - excess;
+    sum = totalBase;
+  }
+  keys.forEach(k => document.getElementById('val-' + k).textContent = document.getElementById('attr-' + k).value);
+  document.getElementById('points-left').textContent = `Puntos restantes: ${totalBase - sum}`;
+}
+
+// --- INICIALIZACIÓN ---
 async function initApp() {
-  const [configRows, partiesRows, ccaaRows, eventsRows, leyesRows, minRows, medRows, pmRows, rsRows] = await Promise.all([
+  const [configRows, partiesRows, ccaaRows, eventsRows, leyesRows, minRows, medRows, rsRows] = await Promise.all([
     tryLoadCSV('data/config.csv'),
     tryLoadCSV('data/partidos.csv'),
     tryLoadCSV('data/ccaa.csv'),
@@ -159,105 +229,67 @@ async function initApp() {
     tryLoadCSV('data/leyes_pge.csv'),
     tryLoadCSV('data/ministros.csv'),
     tryLoadCSV('data/medios.csv'),
-    tryLoadCSV('data/personas_medios.csv'),
     tryLoadCSV('data/redes_sociales.csv')
   ]);
 
   let loadedCount = 0;
-
   if (configRows) {
     loadedCount++;
-    const fechaRow = configRows.find(r => r.Parametro === 'Fecha_Inicio');
-    if (fechaRow && fechaRow.Valor) {
-      state.currentDate = fechaRow.Valor.trim();
-      state.calendar[0].date = getFormattedDate(state.currentDate);
-    }
-    const accRow = configRows.find(r => r.Parametro === 'Acciones_Por_Semana');
-    if (accRow && accRow.Valor) {
-      state.maxActionsPerWeek = Number(accRow.Valor) || 3;
-      state.actions = state.maxActionsPerWeek;
-    }
+    const f = configRows.find(r => r.Parametro === 'Fecha_Inicio');
+    if (f?.Valor) { state.currentDate = f.Valor.trim(); state.calendar[0].date = getFormattedDate(state.currentDate); }
+    const a = configRows.find(r => r.Parametro === 'Acciones_Por_Semana');
+    if (a?.Valor) { state.maxActionsPerWeek = Number(a.Valor) || 3; state.actions = state.maxActionsPerWeek; }
   }
-
   if (partiesRows) {
     loadedCount++;
-    state.parties = partiesRows.map(p => ({
-      id: p.id || p.abbr, name: p.name, abbr: p.abbr, color: p.color || '#0ea5e9',
-      seats: Number(p.seats) || 0, ideo: Number(p.ideo) || 0
-    }));
+    state.parties = partiesRows.map(p => ({ id: p.id || p.abbr, name: p.name, abbr: p.abbr, color: p.color || '#0ea5e9', seats: Number(p.seats) || 0, ideo: Number(p.ideo) || 0 }));
   }
-
   if (ccaaRows) {
     loadedCount++;
     state.ccaa = ccaaRows.map(c => ({
-      name: c.name, seats: Number(c.seats) || 0, pop: c.pop || '-',
-      apoyo: Number(c.apoyo) || 35, tension: Number(c.tension) || 35,
-      flag: c.flag || '#0ea5e9', provs: (c.provs || '').split(';').filter(Boolean)
+      name: c.name, seats: Number(c.seats) || 0, pop: c.pop || '-', apoyo: Number(c.apoyo) || 35,
+      tension: Number(c.tension) || 35, dominant: c.dominant || 'PP', flag: c.flag || '#0ea5e9',
+      provs: (c.provs || '').split(';').filter(Boolean)
     }));
   }
-
   if (eventsRows) {
     loadedCount++;
     state.events = eventsRows.map(e => ({
-      id: e.id, title: e.title, desc: e.desc,
+      id: e.id, category: e.category || 'CRISIS URGENTE', title: e.title, desc: e.desc,
       options: [
         { label: e.optA_label, pop: Number(e.optA_pop) || 0, pib: Number(e.optA_pib) || 0, ten: Number(e.optA_ten) || 0 },
         { label: e.optB_label, pop: Number(e.optB_pop) || 0, pib: Number(e.optB_pib) || 0, ten: Number(e.optB_ten) || 0 }
       ]
     }));
   }
-
   if (leyesRows) {
     loadedCount++;
-    state.sliders = leyesRows.map(l => ({
-      id: l.id, label: l.titulo, val: Number(l.val_actual) || 0,
-      min: Number(l.val_min) || 0, max: Number(l.val_max) || 100,
-      desc: l.explicacion || ''
-    }));
+    state.sliders = leyesRows.map(l => ({ id: l.id, label: l.titulo, val: Number(l.val_actual) || 0, min: Number(l.val_min) || 0, max: Number(l.val_max) || 100, desc: l.explicacion || '' }));
   }
-
   if (minRows) {
     loadedCount++;
     state.ministers = minRows.filter(m => m.status === 'ACTIVO').map(m => ({
-      name: m.name, role: m.role, loyalty: Number(m.loyalty) || 75,
-      risk: Number(m.risk_corrupcion) || 10, status: 'Activo', foto: m.foto || ''
+      name: m.name, role: m.role, competencia: Number(m.competencia) || 75, carisma: Number(m.popularity) || 55,
+      loyalty: Number(m.loyalty) || 75, risk: Number(m.risk_corrupcion) || 10, status: 'Activo', foto: m.foto || ''
     }));
     state.candidates = minRows.filter(m => m.status === 'CANDIDATO').map(m => ({
-      name: m.name, role: m.role, loyalty: Number(m.loyalty) || 75,
-      risk: Number(m.risk_corrupcion) || 10, trait: m.trait || '', foto: m.foto || ''
+      name: m.name, role: m.role, competencia: Number(m.competencia) || 75, carisma: Number(m.popularity) || 55,
+      loyalty: Number(m.loyalty) || 75, risk: Number(m.risk_corrupcion) || 10, trait: m.trait || '', foto: m.foto || ''
     }));
   }
-
   if (medRows) {
     loadedCount++;
-    state.medias = medRows.map(m => ({
-      id: m.id, name: m.name, type: m.type, ideo: Number(m.ideo) || 0, status: m.status || 'ACTIVO'
-    }));
+    state.medias = medRows.filter(m => m.type === 'TV' || m.type === 'RADIO').map(m => ({ id: m.id, name: m.name, type: m.type, ideo: Number(m.ideo) || 0, status: m.status || 'ACTIVO' }));
   }
-
-  if (pmRows) {
-    loadedCount++;
-    state.mediaPeople = pmRows;
-  }
-
   if (rsRows) {
     loadedCount++;
     state.verifiedAccounts = rsRows;
-    state.tweets = rsRows.slice(0, 3).map(rs => ({
-      name: rs.name, handle: rs.handle, foto: rs.foto || '', verified: true,
-      text: rs.frase_apoyo || rs.frase_critica,
-      likes: Math.floor(Math.random() * 5000 + 500),
-      replies: Math.floor(Math.random() * 600 + 40),
-      rt: Math.floor(Math.random() * 900 + 80),
-      views: (Math.random() * 180 + 20).toFixed(0) + 'K'
-    }));
   }
 
   document.getElementById('loader-status').textContent = loadedCount > 0
-    ? `Cargados ${loadedCount}/9 archivos CSV automáticamente desde /data/.`
+    ? `Cargados ${loadedCount}/8 archivos CSV automáticamente desde /data/.`
     : 'Aún no hay CSV en /data/. Cargando datos realistas por defecto.';
 
-  // Pintar selector de partidos
   const list = document.getElementById('party-list');
   list.innerHTML = '';
   state.parties.slice(0, 6).forEach(p => {
@@ -269,9 +301,7 @@ async function initApp() {
     list.appendChild(el);
   });
 
-  document.getElementById('custom-ideo').oninput = e => {
-    document.getElementById('custom-ideo-val').textContent = e.target.value;
-  };
+  document.getElementById('custom-ideo').oninput = e => document.getElementById('custom-ideo-val').textContent = e.target.value;
   document.getElementById('btn-create-party').onclick = () => {
     const name = document.getElementById('custom-name').value.trim() || 'Nuevo Partido';
     const abbr = (document.getElementById('custom-abbr').value.trim() || 'NP').toUpperCase();
@@ -285,10 +315,23 @@ async function initApp() {
 
 function startGame(party) {
   state.party = party;
+  state.president = {
+    name: document.getElementById('pres-name').value.trim() || 'Presidente del Gobierno',
+    carisma: Number(document.getElementById('attr-carisma').value),
+    economia: Number(document.getElementById('attr-economia').value),
+    negociacion: Number(document.getElementById('attr-negociacion').value),
+    firmeza: Number(document.getElementById('attr-firmeza').value)
+  };
   document.documentElement.style.setProperty('--accent', party.color);
   document.getElementById('start-screen').classList.remove('active');
   document.getElementById('game-screen').classList.add('active');
+
+  // Inicializar primeros tweets con el nombre real del presidente
+  generateVerifiedTweet(true);
+  generateCitizenTweet(`A ver qué tal lo hace ${state.president.name} al frente de ${state.party.abbr}.`);
   renderAll();
+  // Lanzar un primer evento de arranque para que tome decisiones desde el minuto 1
+  openEventModal(state.events[0]);
 }
 
 // --- NAVEGACIÓN ---
@@ -301,65 +344,96 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
   };
 });
 
-// --- TURNOS Y EVENTOS ---
+// --- TURNOS Y RENDIMIENTO DE MINISTROS ---
 function nextTurn(weeks) {
-  if (weeks > 1 && !confirm(`¿Avanzar ${weeks} semanas (${weeks * 7} días) delegando decisiones rutinarias?`)) return;
+  if (state.pendingEvent) {
+    openEventModal(state.pendingEvent);
+    return;
+  }
+  if (weeks > 1 && !confirm(`¿Avanzar ${weeks} semanas delegando decisiones rutinarias?`)) return;
+
+  // Efecto real del Presidente y del Ministro de Hacienda en la economía
+  const hacienda = state.ministers.find(m => m.role === 'Hacienda');
+  const econSkill = ((hacienda?.competencia || 70) + state.president.economia) / 2;
+  const pibDelta = ((econSkill - 60) / 180 + (Math.random() - 0.5) * 0.15) * weeks;
+
   state.week += weeks;
   state.currentDate = advanceDateByDays(state.currentDate, weeks * 7);
   state.actions = state.maxActionsPerWeek;
-  state.pib = +(state.pib + (Math.random() - 0.48) * 0.2 * weeks).toFixed(2);
-  state.tension = Math.max(0, Math.min(100, Math.round(state.tension + (Math.random() - 0.45) * 4)));
+  state.pib = +(state.pib + pibDelta).toFixed(2);
+  state.paro = Math.max(4, +(state.paro - pibDelta * 0.4).toFixed(1));
+
+  // Efecto del Ministro del Interior y firmeza en la tensión
+  const interior = state.ministers.find(m => m.role === 'Interior');
+  const tenDelta = (Math.random() - 0.42) * 5 - ((state.president.firmeza + (interior?.competencia || 70) - 120) / 30);
+  state.tension = Math.max(0, Math.min(100, Math.round(state.tension + tenDelta)));
+
   state.calendar.unshift({
     date: getFormattedDate(state.currentDate),
     week: state.week,
-    text: `Avance de +${weeks} semana(s). Apoyo: ${state.pop}%, Tensión: ${state.tension}.`
+    text: `Avance de +${weeks} sem. PIB: ${state.pib}%, Apoyo: ${state.pop}%, Tensión: ${state.tension}.`
   });
-  triggerEvent();
-  generateVerifiedTweet();
-  generateCitizenTweet('Otra semana en la política española y seguimos igual.');
+
+  // Abrir siempre un evento en ventana emergente para forzar toma de decisiones
+  const ev = state.events[Math.floor(Math.random() * state.events.length)];
+  openEventModal(ev);
   renderAll();
 }
 
-function triggerEvent() {
-  const ev = state.events[Math.floor(Math.random() * state.events.length)];
-  document.getElementById('event-container').innerHTML = `
-    <div class="event-card">
-      <h4>${ev.title}</h4>
-      <p class="muted" style="margin-top:4px;">${ev.desc}</p>
-      <div class="event-opts">
-        ${ev.options.map((o, i) => `<button class="btn" onclick="resolveEvent('${ev.id}', ${i})">${o.label}</button>`).join('')}
-      </div>
-    </div>`;
+function openEventModal(ev) {
+  state.pendingEvent = ev;
+  const extra = {
+    ccaa: state.ccaa[Math.floor(Math.random() * state.ccaa.length)].name,
+    ministro: state.ministers[Math.floor(Math.random() * state.ministers.length)].name
+  };
+  const title = fillTemplate(ev.title, extra);
+  const desc = fillTemplate(ev.desc, extra);
+
+  document.getElementById('modal-category').textContent = ev.category || 'CRISIS URGENTE';
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-meta').textContent = `${getFormattedDate(state.currentDate)} · Requiere decisión presidencial`;
+  document.getElementById('modal-desc').textContent = desc;
+  document.getElementById('modal-options').innerHTML = ev.options.map((o, i) =>
+    `<button class="btn" onclick="resolveEvent(${i}, '${title.replace(/'/g, '')}', '${extra.ccaa}')">${fillTemplate(o.label, extra)}</button>`
+  ).join('');
+
+  document.getElementById('event-modal').classList.remove('hidden');
 }
 
-function resolveEvent(id, idx) {
-  const ev = state.events.find(e => e.id === id);
-  const o = ev.options[idx];
-  state.pop = Math.max(0, Math.min(100, +(state.pop + o.pop).toFixed(1)));
+function resolveEvent(optIdx, resolvedTitle, ccaaName) {
+  const ev = state.pendingEvent;
+  const o = ev.options[optIdx];
+  const carismaBonus = (state.president.carisma - 50) * 0.04;
+  state.pop = Math.max(0, Math.min(100, +(state.pop + o.pop + carismaBonus).toFixed(1)));
   state.pib = +(state.pib + o.pib).toFixed(2);
   state.tension = Math.max(0, Math.min(100, state.tension + o.ten));
-  state.calendar.unshift({
-    date: getFormattedDate(state.currentDate),
-    week: state.week,
-    text: `Decisión en "${ev.title}": ${o.label}`
+
+  state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `Decisión en "${resolvedTitle}": ${o.label}` });
+
+  // Generar artículo de prensa detallado sobre el evento
+  state.mediaArticles.unshift({
+    paper: o.pop >= 0 ? 'El Diario Nacional' : 'La Razón Política',
+    ideo: o.pop >= 0 ? 'Centro-Izquierda' : 'Derecha',
+    author: o.pop >= 0 ? 'Carlos Sánchez' : 'Isabel Torres',
+    headline: `${state.president.name} afronta "${resolvedTitle}"`,
+    lead: `La decisión adoptada por ${state.party.abbr} ha generado un impacto inmediato en la opinión pública de ${ccaaName} y en el Congreso.`,
+    body: `El Palacio de La Moncloa ha comunicado hoy la respuesta oficial ante la crisis en ${ccaaName}. Tras horas de reunión con su equipo, ${state.president.name} optó por la medida: "${o.label}".\n\nLos analistas señalan que el apoyo al Gobierno se sitúa ahora en el ${state.pop}% mientras la tensión social marca ${state.tension} puntos sobre 100. La oposición ya ha anunciado que pedirá explicaciones en la próxima sesión de control.`
   });
-  state.papers.unshift({
-    name: 'El Diario Nacional',
-    ideo: 'Centro-Izq',
-    headline: `(${getFormattedDate(state.currentDate)}) El Gobierno reacciona ante: ${ev.title}`
-  });
-  generateVerifiedTweet(o.pop >= 0);
-  generateCitizenTweet(`Lo que acaba de hacer el Gobierno con "${ev.title}" me deja sin palabras.`);
-  document.getElementById('event-container').innerHTML = `<p class="muted">Decisión ejecutada.</p>`;
+
+  generateVerifiedTweet(o.pop >= 0, { ccaa: ccaaName, evento: resolvedTitle });
+  generateCitizenTweet(`Después de lo que ha hecho ${state.president.name} con "${resolvedTitle}", no sé ni qué pensar.`);
+
+  state.pendingEvent = null;
+  document.getElementById('event-modal').classList.add('hidden');
   renderAll();
 }
 
-function generateVerifiedTweet(positive = Math.random() > 0.5) {
+function generateVerifiedTweet(positive = true, extra = {}) {
   if (!state.verifiedAccounts.length) return;
   const rs = state.verifiedAccounts[Math.floor(Math.random() * state.verifiedAccounts.length)];
   state.tweets.unshift({
     name: rs.name, handle: rs.handle, foto: rs.foto || '', verified: true,
-    text: positive ? (rs.frase_apoyo || rs.frase_critica) : (rs.frase_critica || rs.frase_apoyo),
+    text: fillTemplate(positive ? rs.frase_apoyo : rs.frase_critica, extra),
     likes: Math.floor(Math.random() * 6000 + 800), replies: Math.floor(Math.random() * 700 + 50),
     rt: Math.floor(Math.random() * 1200 + 100), views: (Math.random() * 250 + 30).toFixed(0) + 'K'
   });
@@ -379,8 +453,16 @@ function generateCitizenTweet(text) {
 // --- RENDERIZADO ---
 function renderAll() {
   document.getElementById('party-badge').textContent = state.party.abbr;
-  document.getElementById('top-party-name').textContent = state.party.name;
+  document.getElementById('top-party-name').textContent = `${state.party.name}`;
   document.getElementById('top-date').textContent = `${getFormattedDate(state.currentDate)} (Sem. ${state.week})`;
+  document.getElementById('sidebar-pres-name').textContent = state.president.name;
+  document.getElementById('sidebar-pres-stats').innerHTML = `
+    <span>Carisma: <b>${state.president.carisma}</b></span>
+    <span>Economía: <b>${state.president.economia}</b></span>
+    <span>Negoc.: <b>${state.president.negociacion}</b></span>
+    <span>Firmeza: <b>${state.president.firmeza}</b></span>
+  `;
+
   document.getElementById('kpi-pop').textContent = `${state.pop}%`;
   document.getElementById('kpi-pib').textContent = `${state.pib >= 0 ? '+' : ''}${state.pib}%`;
   document.getElementById('kpi-paro').textContent = `${state.paro}%`;
@@ -389,13 +471,24 @@ function renderAll() {
   document.getElementById('kpi-act').textContent = `${state.actions}/${state.maxActionsPerWeek}`;
 
   renderHemiciclo();
-  renderNewsAndTV();
+  renderSummaryExplanations();
+  renderPress();
   renderMails();
-  renderCCAA();
+  renderSpainMap();
   renderEconomy();
   renderMinisters();
-  renderMediaAndX();
+  renderTVAndX();
   renderCalendar();
+}
+
+function renderSummaryExplanations() {
+  const hac = state.ministers.find(m => m.role === 'Hacienda');
+  const int = state.ministers.find(m => m.role === 'Interior');
+  document.getElementById('summary-explanations').innerHTML = `
+    <div class="info-row"><b>Estabilidad económica:</b> Depende de tu Economía (${state.president.economia}) y de Hacienda (${hac?.name}: ${hac?.competencia} comp.).</div>
+    <div class="info-row"><b>Orden y crispación:</b> Tensión actual <b>${state.tension}/100</b>. Amortiguada por tu Firmeza (${state.president.firmeza}) e Interior (${int?.name}: ${int?.competencia} comp.).</div>
+    <div class="info-row"><b>Riesgo judicial:</b> Vigila el <i>Riesgo UCO</i> en la pestaña de Consejo de Ministros para evitar escándalos.</div>
+  `;
 }
 
 function renderHemiciclo() {
@@ -414,13 +507,27 @@ function renderHemiciclo() {
   document.getElementById('congress-legend').innerHTML = state.parties.map(p => `<span class="legend-item"><i class="dot" style="background:${p.color}"></i>${p.abbr} (${p.seats})</span>`).join('');
 }
 
-function renderNewsAndTV() {
-  document.getElementById('news-papers-list').innerHTML = state.papers.slice(0, 6).map(p =>
-    `<div class="mini-card paper-front"><strong>${p.name}</strong><small>${p.ideo}</small><p style="margin-top:4px;">${p.headline}</p></div>`).join('');
-  document.getElementById('tv-shows-list').innerHTML = state.tv.map(t =>
-    `<div class="mini-card"><strong>${t.channel} · ${t.show}</strong><p style="margin-top:4px;">${t.guest}</p></div>`).join('');
+// PRENSA (SOLO ARTÍCULOS DETALLADOS)
+function renderPress() {
+  document.getElementById('news-papers-list').innerHTML = state.mediaArticles.slice(0, 10).map((a, i) => `
+    <div class="mini-card paper-front" onclick="openArticle(${i})">
+      <strong>${fillTemplate(a.headline)}</strong>
+      <small>${a.paper} · Por ${a.author}</small>
+    </div>`).join('');
+  if (state.mediaArticles.length) openArticle(0);
+}
+function openArticle(i) {
+  const a = state.mediaArticles[i];
+  const bodyHtml = fillTemplate(a.body).split('\n\n').map(p => `<p>${p}</p>`).join('');
+  document.getElementById('article-full-view').innerHTML = `
+    <span class="modal-badge">${a.paper} · ${a.ideo}</span>
+    <h2>${fillTemplate(a.headline)}</h2>
+    <p class="muted" style="margin-bottom:12px;">Firma: <b>${a.author}</b> · ${getFormattedDate(state.currentDate)}</p>
+    <p class="article-lead">${fillTemplate(a.lead)}</p>
+    <div class="article-body">${bodyHtml}</div>`;
 }
 
+// BUZÓN
 function renderMails() {
   const unread = state.mails.filter(m => m.unread).length;
   document.getElementById('mail-count').textContent = unread;
@@ -430,34 +537,65 @@ function renderMails() {
 function openMail(i) {
   state.mails[i].unread = false;
   const m = state.mails[i];
-  document.getElementById('mail-viewer').innerHTML = `<h4>${m.subject}</h4><small class="muted">De: ${m.from}</small><hr /><p style="font-size:13.5px;line-height:1.5;">${m.body}</p>`;
+  document.getElementById('mail-viewer').innerHTML = `
+    <h3>${m.subject}</h3>
+    <p class="muted" style="margin:6px 0 12px;">De: <b>${m.from}</b></p>
+    <hr />
+    <div style="font-size:14.5px;line-height:1.65;white-space:pre-line;">${fillTemplate(m.body)}</div>`;
   renderMails();
 }
 
-function renderCCAA() {
-  document.getElementById('ccaa-map-grid').innerHTML = state.ccaa.map((c, i) => `
-    <div class="ccaa-tile" onclick="selectCCAA(${i})">
-      <div class="flag-bar" style="background:${c.flag}"></div>
-      <strong>${c.name}</strong><br /><span class="muted">${c.seats} esc · ${c.apoyo}%</span>
-    </div>`).join('');
+// MAPA REAL DE ESPAÑA
+function setMapMode(mode) {
+  state.mapMode = mode;
+  ['party', 'apoyo', 'tension'].forEach(m => {
+    document.getElementById('mode-' + m).classList.toggle('primary', m === mode);
+  });
+  renderSpainMap();
+}
+function getRegionColor(c) {
+  if (state.mapMode === 'party') {
+    const p = state.parties.find(x => x.id === c.dominant || x.abbr === c.dominant);
+    return p ? p.color : '#64748b';
+  }
+  if (state.mapMode === 'apoyo') return c.apoyo >= 38 ? '#16a34a' : c.apoyo >= 32 ? '#eab308' : '#ef4444';
+  return c.tension >= 48 ? '#ef4444' : c.tension >= 38 ? '#f59e0b' : '#22c55e';
+}
+function renderSpainMap() {
+  const svg = document.getElementById('spain-map');
+  svg.innerHTML = '';
+  state.ccaa.forEach((c, i) => {
+    const d = SPAIN_PATHS[c.name];
+    if (!d) return;
+    svg.insertAdjacentHTML('beforeend', `<path class="ccaa-shape" d="${d}" fill="${getRegionColor(c)}" onclick="selectCCAA(${i})"><title>${c.name} (${c.dominant})</title></path>`);
+  });
 }
 function selectCCAA(i) {
   const c = state.ccaa[i];
+  const p = state.parties.find(x => x.id === c.dominant || x.abbr === c.dominant);
   document.getElementById('ccaa-detail').innerHTML = `
-    <div class="flag-bar" style="background:${c.flag};height:10px;"></div>
+    <div class="flag-bar" style="background:${c.flag};"></div>
     <h3>${c.name}</h3>
-    <p class="muted" style="margin:6px 0;">Población: <b>${c.pop}</b> · Escaños: <b>${c.seats}</b> · Apoyo: <b>${c.apoyo}%</b> · Tensión: <b>${c.tension}</b></p>
-    <h4>Provincias</h4>
-    <div style="margin-top:6px;">${c.provs.map(p => `<span class="prov-pill">${p}</span>`).join('')}</div>`;
+    <p class="muted" style="margin:6px 0;">Partido dominante: <b style="color:${p?.color || '#fff'}">${p?.name || c.dominant}</b></p>
+    <div class="info-stack">
+      <div class="info-row">Población: <b>${c.pop}</b> · Escaños Congreso: <b>${c.seats}</b></div>
+      <div class="info-row">Apoyo al Gobierno: <b>${c.apoyo}%</b> · Tensión social: <b>${c.tension}/100</b></div>
+    </div>
+    <h4 style="margin-top:12px;">Provincias</h4>
+    <div style="margin-top:6px;">${c.provs.map(pr => `<span class="prov-pill">${pr}</span>`).join('')}</div>`;
 }
 
+// ECONOMÍA
 function renderEconomy() {
   const macros = [
-    ['PIB Anual', `${state.pib >= 0 ? '+' : ''}${state.pib}%`], ['Tasa de Paro', `${state.paro}%`],
-    ['Inflación (IPC)', `${state.inf}%`], ['Deuda / PIB', `${state.deuda}%`],
-    ['Déficit Público', `${state.deficit}%`], ['Prima de Riesgo', `${state.prima} pb`]
+    ['PIB Anual', `${state.pib >= 0 ? '+' : ''}${state.pib}%`, 'Crecimiento de la economía española.'],
+    ['Tasa de Paro', `${state.paro}%`, 'Baja cuando sube el PIB y la inversión.'],
+    ['Inflación (IPC)', `${state.inf}%`, 'Subida de precios; empeora con el IVA alto.'],
+    ['Deuda / PIB', `${state.deuda}%`, 'Total adeudado. Bruselas vigila este dato.'],
+    ['Déficit Público', `${state.deficit}%`, 'Diferencia entre ingresos y gastos anuales.'],
+    ['Prima de Riesgo', `${state.prima} pb`, 'Confianza de los mercados en la deuda.']
   ];
-  document.getElementById('macro-grid').innerHTML = macros.map(m => `<div class="macro-box"><span>${m[0]}</span><b>${m[1]}</b></div>`).join('');
+  document.getElementById('macro-grid').innerHTML = macros.map(m => `<div class="macro-box"><span>${m[0]}</span><b>${m[1]}</b><small>${m[2]}</small></div>`).join('');
   document.getElementById('sliders-container').innerHTML = state.sliders.map((s, i) => `
     <div class="slider-box">
       <header><strong>${s.label}</strong><span>${s.val}</span></header>
@@ -466,7 +604,7 @@ function renderEconomy() {
     </div>`).join('');
 }
 function updateSlider(i, val) {
-  if (state.actions <= 0) return alert('Sin acciones semanales.');
+  if (state.actions <= 0) return alert('Sin acciones semanales. Avanza el turno.');
   state.sliders[i].val = Number(val);
   state.actions--;
   state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `PGE modificado: ${state.sliders[i].label} → ${val}` });
@@ -485,28 +623,50 @@ function createNewTax() {
   renderAll();
 }
 
+// MINISTROS CON ATRIBUTOS
 function renderMinisters() {
+  const bar = (lbl, val) => `<div class="stat-bar-wrap">${lbl}: <b>${val}</b><div class="stat-bar"><div style="width:${val}%"></div></div></div>`;
   document.getElementById('ministers-grid').innerHTML = state.ministers.map(m => `
-    <div class="mini-card"><strong>${m.name}</strong><small>${m.role} · ${m.status}</small><p>Lealtad: ${m.loyalty}% · Riesgo UCO: ${m.risk}%</p></div>`).join('');
+    <div class="mini-card">
+      <strong>${m.name}</strong><small>${m.role} · ${m.status}</small>
+      ${bar('Competencia', m.competencia)}
+      ${bar('Carisma', m.carisma)}
+      ${bar('Lealtad', m.loyalty)}
+      ${bar('Riesgo UCO', m.risk)}
+    </div>`).join('');
   document.getElementById('candidates-grid').innerHTML = state.candidates.map((c, i) => `
-    <div class="mini-card"><strong>${c.name}</strong><small>Candidato a ${c.role} · ${c.trait}</small>
-      <button class="btn small primary" style="margin-top:6px;" onclick="swapMinister(${i})">Nombrar ministro</button>
+    <div class="mini-card">
+      <strong>${c.name}</strong><small>Candidato a ${c.role} · ${c.trait}</small>
+      ${bar('Competencia', c.competencia)}
+      ${bar('Carisma', c.carisma)}
+      ${bar('Lealtad', c.loyalty)}
+      <button class="btn small primary" style="margin-top:8px;width:100%;" onclick="swapMinister(${i})">Nombrar ministro (-1 acc)</button>
     </div>`).join('');
 }
 function swapMinister(idx) {
+  if (state.actions <= 0) return alert('Sin acciones semanales.');
   const cand = state.candidates[idx];
   const mIdx = state.ministers.findIndex(m => m.role === cand.role);
   if (mIdx >= 0) {
     state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `Crisis de gobierno: ${cand.name} sustituye a ${state.ministers[mIdx].name} en ${cand.role}.` });
-    state.ministers[mIdx] = { name: cand.name, role: cand.role, loyalty: cand.loyalty, risk: cand.risk, status: 'Recién nombrado', foto: cand.foto };
+    state.ministers[mIdx] = { ...cand, status: 'Recién nombrado' };
+    state.actions--;
   }
   renderAll();
 }
 
-function renderMediaAndX() {
-  document.getElementById('media-articles').innerHTML = state.papers.slice(0, 5).map(p =>
-    `<div class="mini-card paper-front"><strong>${p.name}</strong><small>${p.ideo}</small><p style="margin-top:4px;">${p.headline}</p></div>`).join('');
-  document.getElementById('social-feed').innerHTML = state.tweets.slice(0, 12).map(t => {
+// TV Y REDES (𝕏)
+function renderTVAndX() {
+  document.getElementById('tv-shows-list').innerHTML = state.medias.map((m, i) => `
+    <div class="mini-card">
+      <strong>${m.name}</strong> (${m.type})
+      <small>Estado: ${m.status === 'CENSURADO' ? 'CENSURADO' : 'En emisión'}</small>
+      <button class="btn small ${m.status === 'CENSURADO' ? '' : 'danger'}" style="margin-top:6px;" onclick="toggleCensor(${i})">
+        ${m.status === 'CENSURADO' ? 'Levantar censura' : 'Censurar cadena'}
+      </button>
+    </div>`).join('') + state.tv.map(t => `<div class="mini-card"><strong>${t.channel} · ${t.show}</strong><p style="margin-top:4px;">${fillTemplate(t.guest)}</p></div>`).join('');
+
+  document.getElementById('social-feed').innerHTML = state.tweets.slice(0, 15).map(t => {
     const avatar = t.foto
       ? `<img class="x-avatar" src="${t.foto}" alt="${t.name}" onerror="this.outerHTML='<div class=x-avatar>${t.name.slice(0,2).toUpperCase()}</div>'" />`
       : `<div class="x-avatar">${t.name.slice(0, 2).toUpperCase()}</div>`;
@@ -520,20 +680,23 @@ function renderMediaAndX() {
         </div>
       </div>
       <div class="x-body">${t.text}</div>
-      <div class="x-stats">
-        <span>💬 ${t.replies}</span><span>🔁 ${t.rt}</span><span>❤️ ${t.likes}</span><span>👁 ${t.views}</span>
-      </div>
+      <div class="x-stats"><span>💬 ${t.replies}</span><span>🔁 ${t.rt}</span><span>❤️ ${t.likes}</span><span>👁 ${t.views}</span></div>
     </div>`;
   }).join('');
 }
-
-function renderCalendar() {
-  document.getElementById('calendar-log').innerHTML = state.calendar.map(c =>
-    `<div class="timeline-item"><strong>${c.date || 'Semana ' + c.week}:</strong> ${c.text}</div>`
-  ).join('');
+function toggleCensor(i) {
+  const m = state.medias[i];
+  m.status = m.status === 'CENSURADO' ? 'ACTIVO' : 'CENSURADO';
+  state.tension += m.status === 'CENSURADO' ? 10 : -4;
+  state.pop = Math.max(0, +(state.pop + (m.status === 'CENSURADO' ? -3 : 1)).toFixed(1));
+  state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `${m.status === 'CENSURADO' ? 'Censura aplicada' : 'Censura retirada'} sobre ${m.name}.` });
+  renderAll();
 }
 
-// --- GUARDADO ---
+function renderCalendar() {
+  document.getElementById('calendar-log').innerHTML = state.calendar.map(c => `<div class="timeline-item"><strong>${c.date || 'Semana ' + c.week}:</strong> ${c.text}</div>`).join('');
+}
+
 function saveGame() { localStorage.setItem('moncloa_save', JSON.stringify(state)); alert('Partida guardada.'); }
 function resetGame() { localStorage.removeItem('moncloa_save'); location.reload(); }
 
