@@ -1,0 +1,7 @@
+id,name,role,party_id,foto,loyalty,competencia,popularity,risk_corrupcion,trait,status
+MIN1,Elena Vargas,Hacienda,PSOE,assets/fotos/elena.png,85,88,60,10,Técnica fiscal,ACTIVO
+MIN2,Marcos Serrano,Interior,PSOE,assets/fotos/marcos.png,70,74,52,32,Político de aparato,ACTIVO
+MIN3,Lucía Navarro,Sanidad,PSOE,assets/fotos/lucia.png,80,79,68,6,Médica gestora,ACTIVO
+MIN4,Javier Morales,Hacienda,PSOE,assets/fotos/javier.png,90,82,48,5,Técnico fiscal,CANDIDATO
+MIN5,Carmen Ruiz,Interior,PSOE,assets/fotos/carmen.png,75,85,55,8,Exfiscal,CANDIDATO
+MIN6,Diego Sanz,Sanidad,PSOE,assets/fotos/diego.png,82,76,61,12,Gestor autonómico,CANDIDATO

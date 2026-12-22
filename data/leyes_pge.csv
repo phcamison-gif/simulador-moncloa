@@ -1,0 +1,8 @@
+id,titulo,tipo,categoria,val_min,val_max,val_actual,explicacion,imp_pib,imp_paro,imp_inf,imp_deuda,imp_ue
+IRPF,IRPF (Renta),SLIDER_IMPUESTO,Fiscal,10,45,22,Subirlo reduce déficit y frena consumo pero baja el apoyo de clases medias.,-0.15,0.1,-0.2,-0.8,5
+IVA,IVA general,SLIDER_IMPUESTO,Fiscal,15,25,21,Recaudación rápida; subirlo encarece la cesta de la compra y dispara la inflación.,-0.2,0.15,0.5,-0.9,4
+SOC,Impuesto de Sociedades,SLIDER_IMPUESTO,Fiscal,10,35,25,Afecta a la inversión empresarial y la recaudación.,-0.25,0.2,0,-0.5,2
+SAN,Gasto en Sanidad,SLIDER_GASTO,Social,40,100,68,Mejora el apoyo social y reduce la tensión pero aumenta el gasto público.,0.1,-0.1,0.1,0.6,-2
+EDU,Gasto en Educación,SLIDER_GASTO,Social,30,100,55,Aumenta la productividad a largo plazo y mejora la imagen del Gobierno.,0.05,-0.05,0,0.4,1
+DEF,Gasto en Defensa (% PIB),SLIDER_GASTO,Defensa,0.8,3.5,1.5,Cumple compromisos con la OTAN y reduce presión externa.,0.05,-0.05,0,0.5,6
+PEN,Revalorización de Pensiones,SLIDER_GASTO,Social,0,10,3.8,Asegura el voto senior pero eleva fuertemente el gasto estructural.,0.1,0,0.2,0.9,-5

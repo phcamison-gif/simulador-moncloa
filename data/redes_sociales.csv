@@ -1,0 +1,4 @@
+id,name,handle,foto,ideo,seguidores,tema_favorito,frase_critica,frase_apoyo
+RS1,Carlos Sánchez,@csanchez_pol,assets/fotos/csanchez.png,-20,185000,GENERAL,Esto no se sostiene otra semana en el Congreso.,Buena jugada política en el momento justo.
+RS2,Economía al Día,@economia_esp,assets/fotos/eco.png,15,340000,ECONOMIA,Los mercados ya descuentan otra subida de deuda.,Alivio momentáneo para la prima de riesgo.
+RS3,Analista Real,@analistareal,assets/fotos/analista.png,0,92000,CORRUPCION,Mucho silencio en el ministerio con lo de la UCO.,Al menos han reaccionado rápido antes del pleno.

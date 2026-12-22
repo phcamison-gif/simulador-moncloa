@@ -1,0 +1,4 @@
+id,name,media_id,programa,rol,foto,ideo,agresividad,influencia,titular_afavor,titular_encontra
+PM1,Carlos Sánchez,MED1,Portada Política,DIRECTOR,assets/fotos/csanchez.png,-20,45,85,El Gobierno logra encauzar la semana parlamentaria,Los socios empiezan a dar señales de agotamiento
+PM2,Isabel Torres,MED2,Editorial,COLUMNISTA,assets/fotos/itorres.png,55,80,78,Un respiro temporal para La Moncloa,La legislatura hace aguas por falta de apoyos
+PM3,Andrés Gómez,MED3,La Noche Política,PRESENTADOR,assets/fotos/agomez.png,0,50,82,Análisis de las medidas aprobadas en Consejo,Tensión máxima tras el último pleno en el Congreso

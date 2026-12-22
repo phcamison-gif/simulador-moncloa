@@ -1,0 +1,6 @@
+id,title,desc,optA_label,optA_pop,optA_pib,optA_ten,optB_label,optB_pop,optB_pib,optB_ten
+EV1,Apagón en el corredor eléctrico peninsular,Un fallo en la red de alta tensión deja sin luz a tres comunidades durante horas.,Intervenir temporalmente la red (+4 Apoyo / -0.3% PIB),4,-0.3,-5,Sancionar a las eléctricas (+2 Apoyo / +0.1% PIB),2,0.1,4
+EV2,La UCO investiga contratos en un ministerio,Un juzgado abre diligencias por presuntas mordidas en contratos públicos.,Cesar al alto cargo (+2 Apoyo / +4 Tensión),2,0,4,Cerrar filas y negarlo (-6 Apoyo / +12 Tensión),-6,0,12
+EV3,Huelga de transportistas,Bloqueos en mercas y puertos por el precio del combustible.,Bonificar 20 cts/litro (+3 Apoyo / -0.2% PIB / -10 Tensión),3,-0.2,-10,Mantener firmeza (-4 Apoyo / +8 Tensión),-4,0.1,8
+EV4,Temporal DANA en el Mediterráneo,Lluvias torrenciales provocan inundaciones graves y cortes de carreteras.,Activar ayudas de emergencia urgentes (+5 Apoyo / -0.2% PIB),5,-0.2,-6,Esperar evaluación de daños (-5 Apoyo / +10 Tensión),-5,0,10
+EV5,Tensión diplomática en la frontera sur,Un aumento de la presión migratoria en Ceuta y Melilla obliga a reforzar efectivos.,Desplegar refuerzos y negociar con Marruecos (+2 Apoyo / -0.1% PIB),2,-0.1,-4,Solicitar intervención directa de Frontex UE (+1 Apoyo / +3 Tensión),1,0,3
