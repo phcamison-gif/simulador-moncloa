@@ -1,5 +1,5 @@
 // =========================================================
-// LA MONCLOA SIMULATOR — app.js (Versión completa integrada)
+// LA MONCLOA SIMULATOR — app.js (Versión completa final)
 // =========================================================
 
 // --- 1. CARGA AUTOMÁTICA DESDE GITHUB (/data/*.csv) ---
@@ -51,6 +51,13 @@ function fillTemplate(text, extra = {}) {
     .replaceAll('{CCAA}', extra.ccaa || randomCCAA)
     .replaceAll('{MINISTRO}', extra.ministro || randomMin)
     .replaceAll('{EVENTO}', extra.evento || 'la situación actual');
+}
+
+// Elegir una frase aleatoria de una celda separada por '|'
+function pickFromPool(rawText, extra = {}) {
+  const options = String(rawText || '').split('|').map(t => t.trim()).filter(Boolean);
+  const chosen = options[Math.floor(Math.random() * options.length)] || '';
+  return fillTemplate(chosen, extra);
 }
 
 // --- 4. INDICADORES DE CAMBIO (FLECHAS VERDE ▲ / ROJA ▼) ---
@@ -223,6 +230,8 @@ let state = {
     { id: 'MED2', name: 'La Sexta Noticias', type: 'TV', ideo: -30, status: 'ACTIVO' },
     { id: 'MED3', name: 'Antena Política', type: 'TV', ideo: 35, status: 'ACTIVO' }
   ],
+  mediaPeople: [],
+  articleTemplates: [],
   mediaArticles: [
     {
       paper: 'El Diario Nacional', ideo: 'Centro-Izquierda', author: 'Carlos Sánchez',
@@ -242,8 +251,8 @@ let state = {
     { channel: 'La Sexta Noticias', show: 'Debate Económico', guest: '¿Subirán los impuestos? Mesa redonda sobre la gestión de Hacienda.' }
   ],
   verifiedAccounts: [
-    { name: 'Carlos Sánchez', handle: '@csanchez_pol', foto: '', frase_critica: 'Mucho ruido en {PARTIDO} esta semana. {PRESIDENTE} va a tener que dar explicaciones.', frase_apoyo: 'Buena jugada política de {PRESIDENTE} en el momento justo.' },
-    { name: 'Economía al Día', handle: '@economia_esp', foto: '', frase_critica: 'Los mercados miran con recelo el déficit tras lo ocurrido en {CCAA}.', frase_apoyo: 'Calma relativa en la prima de riesgo tras el último movimiento del Gobierno.' }
+    { name: 'Carlos Sánchez', handle: '@csanchez_pol', foto: '', frase_critica: 'Mucho ruido en {PARTIDO} esta semana.|{PRESIDENTE} va a tener que dar explicaciones urgentes.', frase_apoyo: 'Buena jugada política de {PRESIDENTE} en el momento justo.|Pocas dudas: {PARTIDO} ha sabido manejar la presión.' },
+    { name: 'Economía al Día', handle: '@economia_esp', foto: '', frase_critica: 'Los mercados miran con recelo el déficit tras lo ocurrido en {CCAA}.|Si sigue así la prima de riesgo se dispara.', frase_apoyo: 'Calma relativa en la prima de riesgo tras el último movimiento del Gobierno.|Buen dato económico que da aire a Hacienda.' }
   ],
   tweets: [],
   calendar: [{ date: getFormattedDate('2026-12-22'), week: 1, text: 'Toma de posesión en el Palacio de La Moncloa.' }]
@@ -264,9 +273,12 @@ function updatePresPoints(changed) {
   document.getElementById('points-left').textContent = `Puntos restantes: ${totalBase - sum}`;
 }
 
-// --- 8. INICIALIZACIÓN Y CARGA DE LOS 9 CSV ---
+// --- 8. INICIALIZACIÓN Y CARGA DE LOS 11 CSV ---
 async function initApp() {
-  const [configRows, partiesRows, ccaaRows, eventsRows, leyesPgeRows, minRows, medRows, rsRows, lawsRows] = await Promise.all([
+  const [
+    configRows, partiesRows, ccaaRows, eventsRows, leyesPgeRows,
+    minRows, medRows, pmRows, rsRows, lawsRows, articlesRows
+  ] = await Promise.all([
     tryLoadCSV('data/config.csv'),
     tryLoadCSV('data/partidos.csv'),
     tryLoadCSV('data/ccaa.csv'),
@@ -274,11 +286,14 @@ async function initApp() {
     tryLoadCSV('data/leyes_pge.csv'),
     tryLoadCSV('data/ministros.csv'),
     tryLoadCSV('data/medios.csv'),
+    tryLoadCSV('data/personas_medios.csv'),
     tryLoadCSV('data/redes_sociales.csv'),
-    tryLoadCSV('data/leyes.csv')
+    tryLoadCSV('data/leyes.csv'),
+    tryLoadCSV('data/articulos.csv')
   ]);
 
   let loadedCount = 0;
+
   if (configRows) {
     loadedCount++;
     const f = configRows.find(r => r.Parametro === 'Fecha_Inicio');
@@ -329,6 +344,10 @@ async function initApp() {
     loadedCount++;
     state.medias = medRows.filter(m => m.type === 'TV' || m.type === 'RADIO').map(m => ({ id: m.id, name: m.name, type: m.type, ideo: Number(m.ideo) || 0, status: m.status || 'ACTIVO' }));
   }
+  if (pmRows) {
+    loadedCount++;
+    state.mediaPeople = pmRows;
+  }
   if (rsRows) {
     loadedCount++;
     state.verifiedAccounts = rsRows;
@@ -341,9 +360,16 @@ async function initApp() {
       deuda: Number(l.deuda) || 0, ten: Number(l.tension) || 0, status: 'PENDIENTE'
     }));
   }
+  if (articlesRows) {
+    loadedCount++;
+    state.articleTemplates = articlesRows.map(a => ({
+      paper: a.paper, ideo: a.ideo, author: a.author, tema: a.tema || 'GENERAL',
+      headline: a.headline, lead: a.lead, body: (a.body || '').replaceAll('||', '\n\n')
+    }));
+  }
 
   document.getElementById('loader-status').textContent = loadedCount > 0
-    ? `Cargados ${loadedCount}/9 archivos CSV automáticamente desde /data/.`
+    ? `Cargados ${loadedCount}/11 archivos CSV automáticamente desde /data/.`
     : 'Aún no hay CSV en /data/. Cargando datos realistas por defecto.';
 
   const list = document.getElementById('party-list');
@@ -389,6 +415,7 @@ function startGame(party) {
 
   generateVerifiedTweet(true);
   generateCitizenTweet(`A ver qué tal lo hace ${state.president.name} al frente de ${state.party.abbr}.`);
+  pushArticleFromCSV('GENERAL');
   renderAll();
   openEventModal(state.events[0]);
 }
@@ -408,19 +435,16 @@ function applyWeeklyAttributeEffects(weeks) {
   const sanidad = state.ministers.find(m => m.role === 'Sanidad');
   const hacienda = state.ministers.find(m => m.role === 'Hacienda');
 
-  // Sanidad -> Apoyo y Tensión
   if (sanidad) {
     const sanBonus = ((sanidad.competencia + (sanidad.carisma || 55)) / 2 - 60) / 40;
     state.pop = Math.max(0, Math.min(100, +(state.pop + sanBonus * weeks).toFixed(1)));
     state.tension = Math.max(0, Math.min(100, Math.round(state.tension - sanBonus * 1.5)));
   }
 
-  // Relación con la UE -> Prima de riesgo y Deuda
   const ueBonus = ((state.president.ue || 55) - 50) / 25;
   state.prima = Math.max(30, Math.round(state.prima - ueBonus * 2));
   state.deuda = Math.max(60, +(state.deuda - ueBonus * 0.1).toFixed(1));
 
-  // Resiliencia -> Amortigua desgaste si la tensión es muy alta
   if (state.tension >= 65) {
     state.president.resiliencia = Math.max(0, (state.president.resiliencia || 50) - 2);
     if (state.president.resiliencia < 35) state.pop = Math.max(0, +(state.pop - 1.2).toFixed(1));
@@ -428,7 +452,7 @@ function applyWeeklyAttributeEffects(weeks) {
     state.president.resiliencia = Math.min(100, (state.president.resiliencia || 50) + 1);
   }
 
-  // Riesgo UCO -> Probabilidad semanal de escándalo real
+  // Riesgo UCO -> Escándalo real en ventana emergente
   for (const m of state.ministers) {
     if (Math.random() * 100 < (m.risk || 0) * 0.18) {
       state.pendingEvent = {
@@ -459,13 +483,28 @@ function applyWeeklyAttributeEffects(weeks) {
     });
   }
 
-  // Hacienda (Carisma) ayuda levemente a la credibilidad económica
   if (hacienda && (hacienda.carisma || 50) > 65) {
     state.president.credibilidad = Math.min(100, (state.president.credibilidad || 50) + 1);
   }
 }
 
-// --- 11. TURNOS Y VENTANAS EMERGENTES ---
+// --- 11. TURNOS, ARTÍCULOS Y VENTANAS EMERGENTES ---
+function pushArticleFromCSV(tema = 'GENERAL', extra = {}) {
+  if (!state.articleTemplates || !state.articleTemplates.length) return;
+  const pool = state.articleTemplates.filter(a => a.tema === tema);
+  const source = pool.length ? pool : state.articleTemplates;
+  const tpl = source[Math.floor(Math.random() * source.length)];
+
+  state.mediaArticles.unshift({
+    paper: tpl.paper,
+    ideo: tpl.ideo,
+    author: tpl.author,
+    headline: fillTemplate(tpl.headline, extra),
+    lead: fillTemplate(tpl.lead, extra),
+    body: fillTemplate(tpl.body, extra)
+  });
+}
+
 function nextTurn(weeks) {
   if (state.pendingEvent) {
     openEventModal(state.pendingEvent);
@@ -473,7 +512,6 @@ function nextTurn(weeks) {
   }
   if (weeks > 1 && !confirm(`¿Avanzar ${weeks} semanas delegando decisiones rutinarias?`)) return;
 
-  // Guardar valores previos para mostrar flechas ▲ / ▼
   state.prev = {
     pop: state.pop, pib: state.pib, paro: state.paro, deuda: state.deuda, tension: state.tension, dinero: state.dinero,
     carisma: state.president.carisma, economia: state.president.economia, negociacion: state.president.negociacion,
@@ -501,7 +539,6 @@ function nextTurn(weeks) {
     text: `Avance de +${weeks} sem. PIB: ${state.pib}%, Apoyo: ${state.pop}%, Tensión: ${state.tension}.`
   });
 
-  // Ejecutar efectos de los atributos (puede disparar un evento UCO)
   applyWeeklyAttributeEffects(weeks);
   if (state.pendingEvent) {
     openEventModal(state.pendingEvent);
@@ -544,14 +581,35 @@ function resolveEvent(optIdx, resolvedTitle, ccaaName) {
 
   state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `Decisión en "${resolvedTitle}": ${o.label}` });
 
-  state.mediaArticles.unshift({
-    paper: o.pop >= 0 ? 'El Diario Nacional' : 'La Razón Política',
-    ideo: o.pop >= 0 ? 'Centro-Izquierda' : 'Derecha',
-    author: o.pop >= 0 ? 'Carlos Sánchez' : 'Isabel Torres',
-    headline: `${state.president.name} afronta "${resolvedTitle}"`,
-    lead: `La decisión adoptada por ${state.party.abbr} ha generado un impacto inmediato en la opinión pública de ${ccaaName} y en el Congreso.`,
-    body: `El Palacio de La Moncloa ha comunicado hoy la respuesta oficial ante la crisis en ${ccaaName}. Tras horas de reunión con su equipo, ${state.president.name} optó por la medida: "${o.label}".\n\nLos analistas señalan que el apoyo al Gobierno se sitúa ahora en el ${state.pop}% mientras la tensión social marca ${state.tension} puntos sobre 100. La oposición ya ha anunciado que pedirá explicaciones en la próxima sesión de control.`
-  });
+  // Prioridad 1: usar personas_medios.csv con múltiples titulares separados por '|'
+  if (state.mediaPeople && state.mediaPeople.length > 0) {
+    const pm = state.mediaPeople[Math.floor(Math.random() * state.mediaPeople.length)];
+    const media = state.medias.find(m => m.id === pm.media_id);
+    const headline = pickFromPool(
+      o.pop >= 0 ? pm.titular_afavor : pm.titular_encontra,
+      { ccaa: ccaaName, evento: resolvedTitle }
+    );
+    state.mediaArticles.unshift({
+      paper: media?.name || 'Prensa Nacional',
+      ideo: (Number(pm.ideo) || 0) >= 0 ? 'Derecha' : 'Centro-Izquierda',
+      author: pm.name,
+      headline,
+      lead: `${pm.name} analiza la respuesta de ${state.president.name} tras "${resolvedTitle}".`,
+      body: `El Palacio de La Moncloa ha comunicado hoy la decisión: "${o.label}".\n\nEl apoyo al Gobierno queda en el ${state.pop}% y la tensión social marca ${state.tension}/100.`
+    });
+  } else {
+    state.mediaArticles.unshift({
+      paper: o.pop >= 0 ? 'El Diario Nacional' : 'La Razón Política',
+      ideo: o.pop >= 0 ? 'Centro-Izquierda' : 'Derecha',
+      author: o.pop >= 0 ? 'Carlos Sánchez' : 'Isabel Torres',
+      headline: `${state.president.name} afronta "${resolvedTitle}"`,
+      lead: `La decisión adoptada por ${state.party.abbr} ha generado un impacto inmediato en la opinión pública de ${ccaaName} y en el Congreso.`,
+      body: `El Palacio de La Moncloa ha comunicado hoy la respuesta oficial ante la crisis en ${ccaaName}. Tras horas de reunión con su equipo, ${state.president.name} optó por la medida: "${o.label}".\n\nLos analistas señalan que el apoyo al Gobierno se sitúa ahora en el ${state.pop}% mientras la tensión social marca ${state.tension} puntos sobre 100.`
+    });
+  }
+
+  // Además, si hay plantillas en articulos.csv, añadir un artículo completo de crisis
+  pushArticleFromCSV('CRISIS', { ccaa: ccaaName, evento: resolvedTitle });
 
   generateVerifiedTweet(o.pop >= 0, { ccaa: ccaaName, evento: resolvedTitle });
   generateCitizenTweet(`Después de lo que ha hecho ${state.president.name} con "${resolvedTitle}", no sé ni qué pensar.`);
@@ -564,11 +622,17 @@ function resolveEvent(optIdx, resolvedTitle, ccaaName) {
 function generateVerifiedTweet(positive = true, extra = {}) {
   if (!state.verifiedAccounts.length) return;
   const rs = state.verifiedAccounts[Math.floor(Math.random() * state.verifiedAccounts.length)];
+  const rawPool = positive ? (rs.frase_apoyo || rs.frase_critica) : (rs.frase_critica || rs.frase_apoyo);
   state.tweets.unshift({
-    name: rs.name, handle: rs.handle, foto: rs.foto || '', verified: true,
-    text: fillTemplate(positive ? rs.frase_apoyo : rs.frase_critica, extra),
-    likes: Math.floor(Math.random() * 6000 + 800), replies: Math.floor(Math.random() * 700 + 50),
-    rt: Math.floor(Math.random() * 1200 + 100), views: (Math.random() * 250 + 30).toFixed(0) + 'K'
+    name: rs.name,
+    handle: rs.handle,
+    foto: rs.foto || '',
+    verified: true,
+    text: pickFromPool(rawPool, extra),
+    likes: Math.floor(Math.random() * 6000 + 800),
+    replies: Math.floor(Math.random() * 700 + 50),
+    rt: Math.floor(Math.random() * 1200 + 100),
+    views: (Math.random() * 250 + 30).toFixed(0) + 'K'
   });
 }
 
@@ -787,7 +851,6 @@ function swapMinister(idx) {
   renderAll();
 }
 
-// --- 13. LEYES Y VOTACIONES ---
 function renderLaws() {
   const box = document.getElementById('laws-grid');
   if (!box) return;
