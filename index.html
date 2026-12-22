@@ -1,1 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Moncloa Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
 
+  <!-- PANTALLA DE INICIO -->
+  <section id="start-screen" class="screen active">
+    <div class="glass start-card">
+      <h1>LA MONCLOA <span>SIMULATOR</span></h1>
+      <p class="subtitle">Modo Presidente del Gobierno · Simulador político sistémico</p>
+
+      <div class="start-grid">
+        <div class="start-box">
+          <h3>Elige un partido real</h3>
+          <div id="party-list" class="party-grid"></div>
+        </div>
+
+        <div class="start-box">
+          <h3>O crea tu propio partido</h3>
+          <label>Nombre</label>
+          <input id="custom-name" type="text" placeholder="Ej. Partido del Futuro" />
+          <label>Siglas</label>
+          <input id="custom-abbr" type="text" maxlength="5" placeholder="Ej. PF" />
+          <label>Color del partido</label>
+          <input id="custom-color" type="color" value="#0ea5e9" />
+          <label>Ideología (Izq -100 / Der +100): <span id="custom-ideo-val">0</span></label>
+          <input id="custom-ideo" type="range" min="-100" max="100" value="0" />
+          <button id="btn-create-party" class="btn primary">Fundar y gobernar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL PRINCIPAL -->
+  <div id="game-screen" class="screen">
+    <header class="glass topbar">
+      <div class="brand">
+        <span id="party-badge" class="badge">PSOE</span>
+        <div>
+          <strong id="top-party-name">Gobierno de España</strong>
+          <small id="top-date">Semana 1 · Enero 2027</small>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><span>Apoyo</span><b id="kpi-pop">34%</b></div>
+        <div class="kpi"><span>PIB</span><b id="kpi-pib">+1.8%</b></div>
+        <div class="kpi"><span>Paro</span><b id="kpi-paro">11.4%</b></div>
+        <div class="kpi"><span>Inflación</span><b id="kpi-inf">2.6%</b></div>
+        <div class="kpi"><span>Tensión</span><b id="kpi-ten">38</b></div>
+        <div class="kpi"><span>Acciones</span><b id="kpi-act">3/3</b></div>
+      </div>
+
+      <div class="turn-controls">
+        <button class="btn primary" onclick="nextTurn(1)">+1 Semana</button>
+        <button class="btn" onclick="nextTurn(4)">+1 Mes</button>
+        <button class="btn" onclick="nextTurn(12)">+1 Trimestre</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="glass sidebar">
+        <button class="nav-btn active" data-tab="resumen">Resumen y Congreso</button>
+        <button class="nav-btn" data-tab="ccaa">Autonomías (19)</button>
+        <button class="nav-btn" data-tab="economia">Economía y PGE</button>
+        <button class="nav-btn" data-tab="ministros">Consejo de Ministros</button>
+        <button class="nav-btn" data-tab="medios">Medios y Redes</button>
+        <button class="nav-btn" data-tab="db">Base de Datos CSV</button>
+        <hr />
+        <button class="btn danger small" onclick="saveGame()">Guardar partida</button>
+        <button class="btn small" onclick="resetGame()">Nueva partida</button>
+      </nav>
+
+      <main class="content">
+        <!-- TAB: RESUMEN -->
+        <section id="tab-resumen" class="tab active">
+          <div class="grid-2">
+            <div class="glass card">
+              <h3>Congreso de los Diputados (350 escaños)</h3>
+              <svg id="hemiciclo" viewBox="0 0 420 230"></svg>
+              <div id="congress-legend" class="legend"></div>
+            </div>
+
+            <div class="glass card">
+              <h3>Despacho de crisis / Eventos</h3>
+              <div id="event-container">
+                <p class="muted">Sin crisis urgente esta semana. Avanza el turno o gestiona los ministerios.</p>
+              </div>
+              <hr />
+              <h4>Últimas noticias</h4>
+              <ul id="news-log" class="news-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: CCAA -->
+        <section id="tab-ccaa" class="tab">
+          <div class="glass card">
+            <h3>Mapa y estado de las Comunidades Autónomas</h3>
+            <div class="table-wrap">
+              <table id="ccaa-table">
+                <thead>
+                  <tr>
+                    <th>Comunidad</th>
+                    <th>Escaños</th>
+                    <th>Ideología</th>
+                    <th>Apoyo</th>
+                    <th>Tensión</th>
+                    <th>Peso PIB</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: ECONOMÍA -->
+        <section id="tab-economia" class="tab">
+          <div class="glass card">
+            <h3>Presupuestos Generales del Estado (PGE)</h3>
+            <p class="muted">Ajustar cada partida consume 1 acción semanal y tiene repercusiones directas en economía y afinidad política.</p>
+            <div id="sliders-container" class="sliders-grid"></div>
+          </div>
+        </section>
+
+        <!-- TAB: MINISTROS -->
+        <section id="tab-ministros" class="tab">
+          <div class="glass card">
+            <h3>Consejo de Ministros e Investigaciones UCO</h3>
+            <div id="ministers-grid" class="grid-3"></div>
+          </div>
+        </section>
+
+        <!-- TAB: MEDIOS -->
+        <section id="tab-medios" class="tab">
+          <div class="grid-2">
+            <div class="glass card">
+              <h3>Medios de comunicación (Prensa, TV y Radio)</h3>
+              <div id="media-list"></div>
+            </div>
+            <div class="glass card">
+              <h3>Redes Sociales (Reacciones en directo)</h3>
+              <div id="social-feed" class="social-feed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: BASE DE DATOS CSV -->
+        <section id="tab-db" class="tab">
+          <div class="glass card">
+            <h3>Gestión de Base de Datos (Google Sheets / Excel)</h3>
+            <p class="muted">Descarga la plantilla CSV, edítala en Google Sheets o Excel y vuelve a importarla para ampliar el juego sin tocar código.</p>
+            <div class="db-actions">
+              <button class="btn primary" onclick="exportCSVTemplate('eventos')">Descargar plantilla eventos.csv</button>
+              <button class="btn" onclick="exportCSVTemplate('partidos')">Descargar plantilla partidos.csv</button>
+              <button class="btn" onclick="exportCSVTemplate('ccaa')">Descargar plantilla ccaa.csv</button>
+            </div>
+            <div class="import-box">
+              <label>Importar archivo .CSV (eventos / partidos / ccaa)</label>
+              <select id="import-type">
+                <option value="eventos">eventos.csv</option>
+                <option value="partidos">partidos.csv</option>
+                <option value="ccaa">ccaa.csv</option>
+              </select>
+              <input id="csv-file" type="file" accept=".csv" />
+              <button class="btn primary" onclick="importCSV()">Cargar CSV en la partida</button>
+            </div>
+            <p id="db-status" class="muted"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
