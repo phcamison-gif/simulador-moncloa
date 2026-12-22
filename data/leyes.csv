@@ -1,0 +1,6 @@
+id,titulo,categoria,descripcion,pop,pib,paro,deuda,tension,apoyo_minimo
+L1,Ley de Vivienda y Tope al Alquiler,Social,Regula el precio del alquiler en zonas tensionadas y aumenta la vivienda pública.,3.5,-0.2,0.1,0.4,-6,176
+L2,Reforma Fiscal de Grandes Fortunas,Fiscal,Crea un gravamen adicional a patrimonios superiores a 3 millones de euros.,2.0,-0.3,0.1,-0.9,-3,176
+L3,Ley de Incentivos Industriales y Pymes,Economía,Reduce trabas burocráticas y cotizaciones para nuevas empresas.,1.5,0.5,-0.4,0.3,-2,176
+L4,Reforma del Código Penal y Endurecimiento UCO,Justicia,Aumenta las penas por corrupción política y refuerza la independencia judicial.,4.0,0,0,0,-8,176
+L5,Plan Nacional de Infraestructuras y Agua,Territorial,Inversión de 12.000M€ en desaladoras y corredores ferroviarios.,2.5,0.4,-0.3,1.1,-5,176
