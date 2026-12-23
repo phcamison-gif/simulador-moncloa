@@ -155,3 +155,16 @@ hr { border: none; border-top: 1px solid var(--glass-border); margin: 12px 0; }
 .delta.up { color: #22c55e; background: rgba(34, 197, 94, 0.14); }
 .delta.down { color: #ef4444; background: rgba(239, 68, 68, 0.14); }
 .law-card { display: flex; flex-direction: column; justify-content: space-between; }
+
+/* Gabinete */
+.cab-form { flex-wrap: wrap; }
+.cab-form input[type="text"] { width: 220px; }
+select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--glass-border); background: #111827; color: var(--text); max-width: 320px; }
+.cab-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.info-row.warn { background: rgba(239,68,68,0.18); border: 1px solid #ef4444; padding: 10px; border-radius: 9px; font-size: 12.5px; }
+
+/* Mapa */
+.map-inset { fill: none; stroke: var(--glass-border); stroke-dasharray: 4 4; }
+.ccaa-shape { stroke-width: 0.8; stroke-linejoin: round; }
+.ccaa-shape:hover { stroke-width: 1.8; }
