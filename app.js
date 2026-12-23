@@ -96,28 +96,6 @@ const DEFAULT_PARTIES = [
   { id: 'OTROS', name: 'BNG / CC / UPN', abbr: 'OTR', color: '#94a3b8', seats: 3, ideo: 0 }
 ];
 
-const SPAIN_PATHS = {
-  'Galicia': 'M72,58 L138,52 L145,112 L95,122 L66,95 Z',
-  'Asturias': 'M138,52 L222,50 L225,82 L142,84 Z',
-  'Cantabria': 'M222,50 L272,52 L268,84 L225,82 Z',
-  'País Vasco': 'M272,52 L318,56 L312,92 L268,84 Z',
-  'Navarra': 'M318,56 L360,64 L352,120 L312,110 L312,92 Z',
-  'La Rioja': 'M276,94 L322,102 L316,126 L272,118 Z',
-  'Aragón': 'M352,80 L432,88 L426,204 L344,196 L352,120 Z',
-  'Cataluña': 'M432,88 L545,86 L535,168 L446,192 L426,170 Z',
-  'Castilla y León': 'M142,84 L276,94 L272,118 L316,126 L312,188 L178,194 L145,112 Z',
-  'C. de Madrid': 'M252,190 L300,192 L296,232 L250,228 Z',
-  'C.-La Mancha': 'M220,228 L344,196 L378,248 L342,302 L222,292 Z',
-  'Extremadura': 'M118,214 L220,228 L222,310 L126,316 Z',
-  'C. Valenciana': 'M378,218 L434,210 L446,316 L382,324 L378,248 Z',
-  'R. de Murcia': 'M342,302 L396,312 L386,356 L336,348 Z',
-  'Andalucía': 'M126,316 L336,308 L348,368 L228,412 L152,386 Z',
-  'Illes Balears': 'M498,256 L542,248 L548,274 L504,282 Z',
-  'Canarias': 'M76,398 L138,390 L144,432 L80,440 Z',
-  'Ceuta': 'M208,426 L224,426 L224,440 L208,440 Z',
-  'Melilla': 'M266,436 L282,436 L282,450 L266,450 Z'
-};
-
 const DEFAULT_CCAA = [
   { name: 'Andalucía', seats: 61, pop: '8.6 M', apoyo: 34, tension: 40, dominant: 'PP', flag: '#007a3d', provs: ['Almería','Cádiz','Córdoba','Granada','Huelva','Jaén','Málaga','Sevilla'] },
   { name: 'Cataluña', seats: 48, pop: '8.0 M', apoyo: 38, tension: 56, dominant: 'PSOE', flag: '#f1bf00', provs: ['Barcelona','Girona','Lleida','Tarragona'] },
@@ -200,6 +178,7 @@ const FOLLOWUP_EVENTS = {
       { label: 'Ceder e introducir ayudas urgentes (+2 Apoyo, -500M€)', fx: { pop: 2, tension: -8, dinero: -500 } }
     ]
   },
+  ...CABINET_EVENTS,
   SANCION_UE_CENSURA: {
     id: 'SANCION_UE_CENSURA', category: 'LIBERTAD DE PRENSA · UE',
     title: 'Sanción europea por la censura a medios',
@@ -292,15 +271,15 @@ function applyEffects(fx = {}, targetCCAA = null, ministroRef = null) {
     // Impacto real por CCAA (más fuerte en la comunidad afectada)
     state.ccaa.forEach(c => {
       const factor = targetCCAA && c.name === targetCCAA ? 1.8 : 0.85;
-      c.apoyo = clamp(+(c.apoyo + fx.pop * factor).toFixed(1), 2, 85);
+      c.apoyo = clamp(+(c.apoyo + fx.pop * factor).toFixed(2), 2, 85);
     });
     syncNationalPopFromCCAA();
   }
   if (fx.tension) {
-    state.tension = clamp(Math.round(state.tension + fx.tension), 0, 100);
+    state.tension = clamp(+(state.tension + fx.tension).toFixed(2), 0, 100);
     state.ccaa.forEach(c => {
       const factor = targetCCAA && c.name === targetCCAA ? 1.6 : 0.6;
-      c.tension = clamp(Math.round(c.tension + fx.tension * factor), 0, 100);
+      c.tension = clamp(+(c.tension + fx.tension * factor).toFixed(2), 0, 100);
     });
   }
   for (const k of ['pib', 'paro', 'deuda', 'deficit', 'inf']) {
@@ -316,9 +295,10 @@ function applyEffects(fx = {}, targetCCAA = null, ministroRef = null) {
 
   // Cese real de ministro
   if (fx.cesarMinistro && ministroRef) {
-    state.ministers = state.ministers.filter(m => m.name !== ministroRef);
+    state.ministers = state.ministers.filter(m => m.name !== ministroRef); // la cartera queda vacante
     state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `Cese oficial: ${ministroRef} abandona el Consejo de Ministros.` });
   }
+  if (fx.restaurar) rectificarArea(fx.restaurar);
   if (fx.flag) state.flags[fx.flag] = state.week;
   if (fx.later) state.queue.push({ week: state.week + fx.later.in, id: fx.later.id });
 }
@@ -336,6 +316,7 @@ function loadGame() {
     const saved = JSON.parse(raw);
     if (!saved?.party) return false;
     state = saved;
+    initCabinet(); // partidas guardadas antes de este cambio
     document.documentElement.style.setProperty('--accent', state.party.color);
     document.getElementById('start-screen').classList.remove('active');
     document.getElementById('game-screen').classList.add('active');
@@ -505,8 +486,9 @@ function startGame(party) {
     firmeza: Number(document.getElementById('attr-firmeza').value),
     credibilidad: 50, resiliencia: 50, ue: 55
   };
-  state.prev = { ...state.prev, ...state.president };
+  initCabinet();
   syncNationalPopFromCCAA();
+  state.prev = { ...state.prev, ...state.president, pop: state.pop };
 
   document.documentElement.style.setProperty('--accent', party.color);
   document.getElementById('start-screen').classList.remove('active');
@@ -546,7 +528,7 @@ function simulateOneWeek() {
   const infDelta = -dIRPF * 0.01 + dIVA * 0.06;
 
   // Hacienda + Economía del presidente
-  const hacienda = state.ministers.find(m => m.role === 'Hacienda');
+  const hacienda = areaMinister('hacienda');
   const econSkill = ((hacienda?.competencia || 70) + state.president.economia) / 2;
   const pibDelta = (econSkill - 60) / 220 + pibDeltaFromTax + (Math.random() - 0.5) * 0.08;
 
@@ -564,13 +546,14 @@ function simulateOneWeek() {
   if (dDEF > 0) state.president.ue = clamp(state.president.ue + 0.5, 0, 100);
 
   // Sanidad + Interior + Firmeza + Resiliencia
-  const sanidad = state.ministers.find(m => m.role === 'Sanidad');
-  const interior = state.ministers.find(m => m.role === 'Interior');
+  const sanidad = areaMinister('sanidad');
+  const interior = areaMinister('interior');
   const sanBonus = sanidad ? ((sanidad.competencia + (sanidad.carisma || 55)) / 2 - 60) / 50 : 0;
   const popDelta = sanBonus + dSAN * 0.015 - dIRPF * 0.02 - dIVA * 0.03;
   const tenDelta = (Math.random() - 0.45) * 3 - ((state.president.firmeza + (interior?.competencia || 70) - 120) / 35) - sanBonus - dSAN * 0.01;
 
   applyEffects({ pop: popDelta, tension: tenDelta });
+  efectosSemanalesGabinete();
 
   if (state.tension >= 65) {
     state.president.resiliencia = clamp(state.president.resiliencia - 2);
@@ -580,6 +563,7 @@ function simulateOneWeek() {
   }
 
   // Revisar cola de eventos encadenados
+  state.queue = state.queue.filter(q => q.week > state.week || !FOLLOWUP_EVENTS[q.id]?.area || protestaVigente(FOLLOWUP_EVENTS[q.id].area));
   const dueIdx = state.queue.findIndex(q => q.week <= state.week);
   if (dueIdx >= 0) {
     const due = state.queue.splice(dueIdx, 1)[0];
@@ -591,7 +575,7 @@ function simulateOneWeek() {
 
   // Riesgo UCO semanal real
   for (const m of state.ministers) {
-    if (Math.random() * 100 < (m.risk || 0) * 0.14) {
+    if (Math.random() * 100 < (m.risk || 0) * 0.06) {
       state.pendingEvent = {
         id: 'UCO_' + Date.now(), category: 'CORRUPCIÓN · UCO',
         title: `La UCO abre diligencias en el entorno de ${m.name}`,
@@ -635,7 +619,7 @@ function nextTurn(weeks) {
   }
 
   state.actions = state.maxActionsPerWeek;
-  state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `Avance hasta sem. ${state.week}. PIB: ${state.pib}%, Apoyo: ${state.pop}%, Tensión: ${state.tension}.` });
+  state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `Avance hasta sem. ${state.week}. PIB: ${state.pib}%, Apoyo: ${state.pop}%, Tensión: ${Math.round(state.tension)}.` });
 
   if (!state.pendingEvent) {
     const ev = state.events[Math.floor(Math.random() * state.events.length)];
@@ -683,7 +667,7 @@ function resolveEvent(optIdx, resolvedTitle, ccaaName, minName) {
       paper: media?.name || 'Prensa Nacional', ideo: (Number(pm.ideo) || 0) >= 0 ? 'Derecha' : 'Centro-Izquierda',
       author: pm.name, headline,
       lead: `${pm.name} analiza la respuesta de ${state.president.name} tras "${resolvedTitle}".`,
-      body: `La decisión adoptada por el Gobierno deja el apoyo nacional en el ${state.pop}% y la tensión en ${state.tension}/100.`
+      body: `La decisión adoptada por el Gobierno deja el apoyo nacional en el ${state.pop}% y la tensión en ${Math.round(state.tension)}/100.`
     });
   }
   pushArticleFromCSV('CRISIS', { ccaa: ccaaName, evento: resolvedTitle });
@@ -793,6 +777,7 @@ function voteLaw(idx) {
 
 // --- 13. RENDERIZADO DE TODAS LAS PESTAÑAS ---
 function renderAll() {
+  const pop = +state.pop.toFixed(1), ten = Math.round(state.tension);
   document.getElementById('party-badge').textContent = state.party.abbr;
   document.getElementById('top-party-name').textContent = state.party.name;
   document.getElementById('top-date').textContent = `${getFormattedDate(state.currentDate)} (Sem. ${state.week})`;
@@ -802,15 +787,15 @@ function renderAll() {
     <span>Economía: <b>${state.president.economia}</b> ${deltaTag(state.president.economia, state.prev.economia)}</span>
     <span>Negoc.: <b>${state.president.negociacion}</b> ${deltaTag(state.president.negociacion, state.prev.negociacion)}</span>
     <span>Firmeza: <b>${state.president.firmeza}</b> ${deltaTag(state.president.firmeza, state.prev.firmeza)}</span>
-    <span>Credib.: <b>${state.president.credibilidad}</b> ${deltaTag(state.president.credibilidad, state.prev.credibilidad)}</span>
-    <span>UE: <b>${state.president.ue}</b> ${deltaTag(state.president.ue, state.prev.ue)}</span>
+    <span>Credib.: <b>${Math.round(state.president.credibilidad)}</b> ${deltaTag(state.president.credibilidad, state.prev.credibilidad)}</span>
+    <span>UE: <b>${Math.round(state.president.ue)}</b> ${deltaTag(state.president.ue, state.prev.ue)}</span>
   `;
 
-  document.getElementById('kpi-pop').innerHTML = `${state.pop}% ${deltaTag(state.pop, state.prev.pop, '%')}`;
+  document.getElementById('kpi-pop').innerHTML = `${pop}% ${deltaTag(pop, +state.prev.pop.toFixed(1), '%')}`;
   document.getElementById('kpi-pib').innerHTML = `${state.pib >= 0 ? '+' : ''}${state.pib}% ${deltaTag(state.pib, state.prev.pib, '%')}`;
   document.getElementById('kpi-paro').innerHTML = `${state.paro}% ${deltaTag(state.paro, state.prev.paro, '%', true)}`;
   document.getElementById('kpi-deuda').innerHTML = `${state.deuda}% ${deltaTag(state.deuda, state.prev.deuda, '%', true)}`;
-  document.getElementById('kpi-ten').innerHTML = `${state.tension} ${deltaTag(state.tension, state.prev.tension, '', true)}`;
+  document.getElementById('kpi-ten').innerHTML = `${ten} ${deltaTag(ten, Math.round(state.prev.tension), '', true)}`;
   document.getElementById('kpi-act').textContent = `${state.actions}/${state.maxActionsPerWeek}`;
 
   renderHemiciclo();
@@ -826,12 +811,12 @@ function renderAll() {
 }
 
 function renderSummaryExplanations() {
-  const hac = state.ministers.find(m => m.role === 'Hacienda');
-  const int = state.ministers.find(m => m.role === 'Interior');
+  const hac = areaMinister('hacienda');
+  const int = areaMinister('interior');
   document.getElementById('summary-explanations').innerHTML = `
     <div class="info-row"><b>Estabilidad económica:</b> Economía (${state.president.economia}) + Hacienda (${hac?.name || 'Vacante'}: ${hac?.competencia || 0} comp.).</div>
-    <div class="info-row"><b>Orden y crispación:</b> Tensión <b>${state.tension}/100</b>. Amortiguada por Firmeza (${state.president.firmeza}) e Interior (${int?.name || 'Vacante'}: ${int?.competencia || 0} comp.).</div>
-    <div class="info-row"><b>Resiliencia / UE / Fondo:</b> Resiliencia <b>${state.president.resiliencia}</b> · UE <b>${state.president.ue}</b> · Fondo: <b>${state.dinero}M€</b> ${deltaTag(state.dinero, state.prev.dinero, 'M')}.</div>
+    <div class="info-row"><b>Orden y crispación:</b> Tensión <b>${Math.round(state.tension)}/100</b>. Amortiguada por Firmeza (${state.president.firmeza}) e Interior (${int?.name || 'Vacante'}: ${int?.competencia || 0} comp.).</div>
+    <div class="info-row"><b>Resiliencia / UE / Fondo:</b> Resiliencia <b>${Math.round(state.president.resiliencia)}</b> · UE <b>${Math.round(state.president.ue)}</b> · Fondo: <b>${state.dinero}M€</b> ${deltaTag(state.dinero, state.prev.dinero, 'M')}.</div>
   `;
 }
 
@@ -889,12 +874,20 @@ function getRegionColor(c) {
 }
 function renderSpainMap() {
   const svg = document.getElementById('spain-map');
-  svg.innerHTML = '';
+  const b = CANARIAS_BOX;
+  let html = `<rect class="map-inset" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" />
+    <path d="${SPAIN_MAP._Gibraltar.d}" fill="#475569"><title>Gibraltar</title></path>`;
   state.ccaa.forEach((c, i) => {
-    const d = SPAIN_PATHS[c.name];
-    if (!d) return;
-    svg.insertAdjacentHTML('beforeend', `<path class="ccaa-shape" d="${d}" fill="${getRegionColor(c)}" onclick="selectCCAA(${i})"><title>${c.name} (${c.dominant})</title></path>`);
+    const g = SPAIN_MAP[c.name];
+    if (!g) return;
+    const tip = `<title>${c.name} (${c.dominant}) · Apoyo ${c.apoyo.toFixed(1)}% · Tensión ${Math.round(c.tension)}</title>`;
+    html += `<path class="ccaa-shape" d="${g.d}" fill="${getRegionColor(c)}" onclick="selectCCAA(${i})">${tip}</path>`;
+    // Ceuta y Melilla son muy pequeñas: marcador para poder pulsarlas
+    if (c.name === 'Ceuta' || c.name === 'Melilla') {
+      html += `<circle class="ccaa-shape" cx="${g.c[0]}" cy="${g.c[1]}" r="7" fill="${getRegionColor(c)}" onclick="selectCCAA(${i})">${tip}</circle>`;
+    }
   });
+  svg.innerHTML = html;
 }
 function selectCCAA(i) {
   const c = state.ccaa[i];
@@ -902,7 +895,7 @@ function selectCCAA(i) {
   document.getElementById('ccaa-detail').innerHTML = `
     <div class="flag-bar" style="background:${c.flag};"></div><h3>${c.name}</h3>
     <p class="muted" style="margin:6px 0;">Partido dominante: <b style="color:${p?.color || '#fff'}">${p?.name || c.dominant}</b></p>
-    <div class="info-stack"><div class="info-row">Población: <b>${c.pop}</b> · Escaños: <b>${c.seats}</b></div><div class="info-row">Apoyo: <b>${c.apoyo}%</b> · Tensión: <b>${c.tension}/100</b></div></div>
+    <div class="info-stack"><div class="info-row">Población: <b>${c.pop}</b> · Escaños: <b>${c.seats}</b></div><div class="info-row">Apoyo: <b>${c.apoyo.toFixed(1)}%</b> · Tensión: <b>${Math.round(c.tension)}/100</b></div></div>
     <h4 style="margin-top:12px;">Provincias</h4><div style="margin-top:6px;">${c.provs.map(pr => `<span class="prov-pill">${pr}</span>`).join('')}</div>`;
 }
 
@@ -938,34 +931,6 @@ function createNewTax() {
   applyEffects({ pop: -1.5, deficit: 0.15 });
   state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `Nuevo impuesto aprobado: ${name} (${rate})` });
   document.getElementById('new-tax-name').value = '';
-  renderAll();
-}
-
-function renderMinisters() {
-  const bar = (lbl, val) => `<div class="stat-bar-wrap">${lbl}: <b>${val}</b><div class="stat-bar"><div style="width:${val}%"></div></div></div>`;
-  document.getElementById('ministers-grid').innerHTML = state.ministers.map(m => `
-    <div class="mini-card"><strong>${m.name}</strong><small>${m.role} · ${m.status}</small>
-      ${bar('Competencia', m.competencia)}${bar('Carisma', m.carisma)}${bar('Lealtad', m.loyalty)}
-      ${bar('Ambición', m.ambicion || 50)}${bar('Experiencia', m.experiencia || 70)}${bar('Riesgo UCO', m.risk)}
-    </div>`).join('');
-  document.getElementById('candidates-grid').innerHTML = state.candidates.map((c, i) => `
-    <div class="mini-card"><strong>${c.name}</strong><small>Candidato a ${c.role} · ${c.trait}</small>
-      ${bar('Competencia', c.competencia)}${bar('Carisma', c.carisma)}${bar('Lealtad', c.loyalty)}${bar('Riesgo UCO', c.risk)}
-      <button class="btn small primary" style="margin-top:8px;width:100%;" onclick="swapMinister(${i})">Nombrar ministro (-1 acc)</button>
-    </div>`).join('');
-}
-function swapMinister(idx) {
-  if (state.actions <= 0) return alert('Sin acciones semanales.');
-  const cand = state.candidates.splice(idx, 1)[0];
-  const mIdx = state.ministers.findIndex(m => m.role === cand.role);
-  if (mIdx >= 0) {
-    const oldMin = state.ministers[mIdx];
-    state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `Crisis de gobierno: ${cand.name} sustituye a ${oldMin.name} en ${cand.role}.` });
-    state.ministers[mIdx] = { ...cand, status: 'Recién nombrado' };
-  } else {
-    state.ministers.push({ ...cand, status: 'Recién nombrado' });
-  }
-  state.actions--;
   renderAll();
 }
 
