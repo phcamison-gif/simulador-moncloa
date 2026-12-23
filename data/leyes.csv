@@ -1,6 +1,36 @@
 id,titulo,categoria,descripcion,pop,pib,paro,deuda,tension,apoyo_minimo
 L1,Ley de Vivienda y Tope al Alquiler,Social,Regula el precio del alquiler en zonas tensionadas y aumenta la vivienda pública.,3.5,-0.2,0.1,0.4,-6,176
-L2,Reforma Fiscal de Grandes Fortunas,Fiscal,Crea un gravamen adicional a patrimonios superiores a 3 millones de euros.,2.0,-0.3,0.1,-0.9,-3,176
+L2,Reforma Fiscal de Grandes Fortunas,Fiscal,Crea un gravamen adicional a patrimonios superiores a 3 millones de euros.,2,-0.3,0.1,-0.9,-3,176
 L3,Ley de Incentivos Industriales y Pymes,Economía,Reduce trabas burocráticas y cotizaciones para nuevas empresas.,1.5,0.5,-0.4,0.3,-2,176
-L4,Reforma del Código Penal y Endurecimiento UCO,Justicia,Aumenta las penas por corrupción política y refuerza la independencia judicial.,4.0,0,0,0,-8,176
+L4,Reforma del Código Penal y Endurecimiento UCO,Justicia,Aumenta las penas por corrupción política y refuerza la independencia judicial.,4,0,0,0,-8,176
 L5,Plan Nacional de Infraestructuras y Agua,Territorial,Inversión de 12.000M€ en desaladoras y corredores ferroviarios.,2.5,0.4,-0.3,1.1,-5,176
+L6,Reducción de la Jornada Laboral a 37.5 horas,Laboral,Reduce la jornada semanal máxima legal sin disminución de salario.,4,-0.25,-0.1,0.2,-5,176
+L7,Subida del Salario Mínimo Interprofesional,Laboral,Eleva el SMI un 5% para recuperar poder adquisitivo en rentas bajas.,3.5,-0.1,0.2,0.1,-4,176
+L8,Reforma de las Pensiones y Factor de Equidad,Social,Vincula las pensiones al IPC y añade una cuota de solidaridad a rentas altas.,4.5,-0.15,0,1.2,-7,176
+L9,Ley de Eficiencia Energética y Autoconsumo,Energía,Subvenciona placas solares domésticas y simplifica permisos para renovables.,2.5,0.3,-0.2,0.5,-3,176
+L10,Ley de Seguridad Ciudadana Reformada,Interior,Deroga los aspectos más polémicos sobre protestas y multas administrativas.,2,0,0,0,4,176
+L11,Plan de Choque de Atención Primaria,Sanidad,Contrata 10.000 médicos y enfermeras y reduce el tiempo de espera en centros de salud.,4.5,0.1,-0.2,0.8,-8,176
+L12,Ley de Salud Mental y Prevención del Suicidio,Sanidad,Amplía la red de psicólogos públicos y líneas de atención 24 horas.,3,0,0,0.3,-4,176
+L13,Ley de Formación Profesional Dual,Educación,Conecta los institutos con empresas tecnológicas e industriales para mejorar empleabilidad.,2.5,0.35,-0.5,0.3,-2,176
+L14,Ley de Gratuidad de Libros y Comedores Escolares,Educación,Garantiza material escolar y comedor gratuito para familias de renta media y baja.,3.5,0.05,0,0.5,-5,176
+L15,Ley de Financiación de la Ciencia e I+D+i,Ciencia,Fija por ley el objetivo del 2% del PIB en investigación pública y retención de talento.,2,0.45,-0.3,0.6,-2,176
+L16,Ley de Startups y Nómadas Digitales,Economía,Facilita visados y rebaja el tipo de Sociedades al 15% durante los primeros años.,1.5,0.4,-0.3,-0.1,-1,176
+L17,Ley de Cadena Alimentaria y Precios Justos,Agricultura,Prohíbe la venta a pérdidas y refuerza las inspecciones en el campo y supermercados.,3,-0.05,0,0.1,-6,176
+L18,Ley de Bienestar y Regulación de la Pesca,Agricultura,Fija ayudas para modernizar la flota artesanal y proteger caladeros del Mediterráneo.,1.5,0.1,-0.1,0.2,-3,176
+L19,Ley de Movilidad Sostenible y Cercanías,Transportes,Mantiene abonos gratuitos temporales e invierte en electrificación de la red ferroviaria.,3.5,0.15,-0.1,0.7,-6,176
+L20,Regulación de Pisos Turísticos y Tasa Estatal,Vivienda,Habilita a los ayuntamientos a vetar licencias en zonas saturadas y aplicar recargos.,3,-0.15,0.1,-0.3,-5,176
+L21,Ley de Suelo y Agilización de Licencias,Vivienda,Recorta plazos urbanísticos para construir 100.000 nuevas viviendas en 4 años.,2.5,0.35,-0.4,0.2,-4,176
+L22,Reforma del Consejo General del Poder Judicial,Justicia,Cambia el sistema de elección para que los jueces tengan mayor peso en el órgano.,2,0,0,0,-3,176
+L23,Ley de Defensa y Modernización Militar,Defensa,Compromete inversiones en industria naval aeroespacial y ciberseguridad para la OTAN.,1,0.2,-0.1,0.9,2,176
+L24,Ley de Servicio Exterior y Cooperación,Exteriores,Refuerza embajadas en Iberoamérica y la ayuda al desarrollo internacional.,1,0,0,0.2,1,176
+L25,Ley de Paridad y Representación Equilibrada,Igualdad,Obliga a un mínimo del 40% de presencia de ambos sexos en consejos de administración.,2.5,0.05,-0.1,0,2,176
+L26,Ley de Estatuto del Artista y Cultura,Cultura,Mejora las cotizaciones intermitentes y protege los derechos de autor frente a la IA.,2,0.05,-0.1,0.1,-2,176
+L27,Ley de Mecenazgo y Deporte Base,Cultura,Amplía deducciones fiscales para patrocinios deportivos y mantenimiento de polideportivos.,1.5,0.1,-0.1,0.1,-2,176
+L28,Ley de Transición Ecológica y Cierre Nuclear,Energía,Establece calendario de desmantelamiento nuclear e inversión en almacenamiento.,2,-0.2,0.1,0.6,3,176
+L29,Ley de Protección de Doñana y Acuíferos,Energía,Blinda los parques nacionales frente a regadíos ilegales y financia reconversión agraria.,2.5,-0.05,0,0.2,2,176
+L30,Ley de Simplificación Administrativa Digital,Economía,Unifica trámites estatales en una sola plataforma digital con silencio positivo.,2.5,0.3,-0.2,-0.2,-3,176
+L31,Ley contra la Multirreincidencia Delictiva,Interior,Endurece las penas acumuladas por hurtos repetidos y refuerza los juzgados rápidos.,3,0,0,0.1,-4,176
+L32,Ley de Financiación Autonómica Común,Territorial,Actualiza el reparto de fondos entre CCAA ponderando población y envejecimiento.,2,0.1,-0.1,0.8,3,176
+L33,Ley de Prevención del Juego y Apuestas Online,Social,Limita la publicidad de casas de apuestas y endurece la verificación de edad.,2.5,-0.05,0,0,-2,176
+L34,Ley de Ciberseguridad e Infraestructuras Críticas,Defensa,Crea una agencia central contra ciberataques en energía banca y sanidad.,1.5,0.1,-0.1,0.4,-2,176
+L35,Ley de Derecho al Olvido y Protección de Datos IA,Ciencia,Exige transparencia en algoritmos y protege a menores en redes sociales.,3,0,0,0,-3,176

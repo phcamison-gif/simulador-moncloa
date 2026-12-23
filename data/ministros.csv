@@ -1,7 +1,49 @@
-id,name,role,party_id,foto,loyalty,competencia,popularity,risk_corrupcion,trait,status
-MIN1,Elena Vargas,Hacienda,PSOE,assets/fotos/elena.png,85,88,60,10,Técnica fiscal,ACTIVO
-MIN2,Marcos Serrano,Interior,PSOE,assets/fotos/marcos.png,70,74,52,32,Político de aparato,ACTIVO
-MIN3,Lucía Navarro,Sanidad,PSOE,assets/fotos/lucia.png,80,79,68,6,Médica gestora,ACTIVO
-MIN4,Javier Morales,Hacienda,PSOE,assets/fotos/javier.png,90,82,48,5,Técnico fiscal,CANDIDATO
-MIN5,Carmen Ruiz,Interior,PSOE,assets/fotos/carmen.png,75,85,55,8,Exfiscal,CANDIDATO
-MIN6,Diego Sanz,Sanidad,PSOE,assets/fotos/diego.png,82,76,61,12,Gestor autonómico,CANDIDATO
+id,name,role,party_id,foto,loyalty,competencia,popularity,risk_corrupcion,ambicion,experiencia,trait,status
+MIN1,Elena Vargas,Hacienda,PSOE,assets/fotos/elena.png,85,88,60,10,55,84,Técnica fiscal,ACTIVO
+MIN4,Javier Morales,Hacienda,PSOE,assets/fotos/javier.png,90,82,48,5,40,78,Inspector de Hacienda,CANDIDATO
+MIN11,Beatriz Ledesma,Hacienda,PSOE,assets/fotos/beatriz.png,76,91,54,8,70,88,Economista del Estado,CANDIDATO
+MIN2,Marcos Serrano,Interior,PSOE,assets/fotos/marcos.png,70,74,52,32,68,75,Político de aparato,ACTIVO
+MIN5,Carmen Ruiz,Interior,PSOE,assets/fotos/carmen.png,75,85,55,8,50,82,Exfiscal anticorrupción,CANDIDATO
+MIN12,Álvaro Prieto,Interior,PSOE,assets/fotos/alvaro.png,82,78,49,14,45,86,Delegado del Gobierno,CANDIDATO
+MIN3,Lucía Navarro,Sanidad,PSOE,assets/fotos/lucia.png,80,79,68,6,48,74,Médica gestora,ACTIVO
+MIN6,Diego Sanz,Sanidad,PSOE,assets/fotos/diego.png,82,76,61,12,52,70,Gestor autonómico,CANDIDATO
+MIN13,Marta Beltrán,Sanidad,PSOE,assets/fotos/marta.png,74,88,64,7,62,80,Epidemióloga clínica,CANDIDATO
+MIN14,Nuria Castilla,Educación,PSOE,assets/fotos/nuria.png,84,81,62,5,44,77,Catedrática de instituto,ACTIVO
+MIN15,Sergio Paredes,Educación,PSOE,assets/fotos/sergio.png,78,86,58,7,60,83,Rector universitario,CANDIDATO
+MIN16,Laura Mendoza,Educación,PSOE,assets/fotos/laura.png,88,75,65,4,38,68,Pedagoga escolar,CANDIDATO
+MIN17,Ignacio Vera,Trabajo,PSOE,assets/fotos/ignacio.png,79,83,66,9,64,80,Sindicalista moderado,ACTIVO
+MIN18,Patricia Soler,Trabajo,PSOE,assets/fotos/patricia.png,72,87,70,6,74,76,Inspectora de Trabajo,CANDIDATO
+MIN19,Tomás Herrera,Trabajo,PSOE,assets/fotos/tomas.png,86,74,56,11,42,84,Negociador de convenios,CANDIDATO
+MIN8,Antonio Herrera,Defensa,PSOE,assets/fotos/antonio.png,88,80,50,12,40,86,Militar retirado,ACTIVO
+MIN20,Isabel Cárdenas,Defensa,PSOE,assets/fotos/isabel.png,82,84,58,6,58,79,Especialista en OTAN,CANDIDATO
+MIN21,Fernando Rubio,Defensa,PSOE,assets/fotos/fernando.png,76,78,47,16,52,88,Exdirector de inteligencia,CANDIDATO
+MIN22,Clara Montalvo,Exteriores,PSOE,assets/fotos/clara.png,85,87,61,7,54,85,Diplomática de carrera,ACTIVO
+MIN23,Gonzalo Peinado,Exteriores,PSOE,assets/fotos/gonzalo.png,80,82,53,9,62,81,Exembajador en la UE,CANDIDATO
+MIN24,Silvia Román,Exteriores,PSOE,assets/fotos/silvia.png,88,79,59,5,45,74,Experta en Iberoamérica,CANDIDATO
+MIN7,Sofía Domínguez,Justicia,PSOE,assets/fotos/sofia.png,82,84,58,8,55,79,Jueza,ACTIVO
+MIN10,Roberto Gil,Justicia,PSOE,assets/fotos/roberto.png,78,88,52,6,48,82,Abogado del Estado,CANDIDATO
+MIN25,Helena Campos,Justicia,PSOE,assets/fotos/helena.png,86,80,60,4,42,87,Catedrática de Penal,CANDIDATO
+MIN26,Andrés Salgado,Economía e Industria,PSOE,assets/fotos/andres.png,83,90,57,9,66,85,Macroeconomista,ACTIVO
+MIN27,Raquel Fuentes,Economía e Industria,PSOE,assets/fotos/raquel.png,77,86,61,7,70,78,Ingeniera industrial,CANDIDATO
+MIN28,Óscar Delgado,Economía e Industria,PSOE,assets/fotos/oscar.png,85,78,51,15,50,82,Exdirectivo de PYMEs,CANDIDATO
+MIN29,Teresa Alcaraz,Transición Ecológica,PSOE,assets/fotos/teresa.png,80,85,63,6,58,76,Ingeniera energética,ACTIVO
+MIN30,David Lozano,Transición Ecológica,PSOE,assets/fotos/david.png,76,88,55,8,65,81,Especialista en renovables,CANDIDATO
+MIN31,Cristina Vega,Transición Ecológica,PSOE,assets/fotos/cristina.png,86,77,64,5,46,72,Ambientóloga y gestora,CANDIDATO
+MIN9,Paula Ríos,Vivienda,PSOE,assets/fotos/paula.png,74,72,64,15,65,58,Urbanista,ACTIVO
+MIN32,Víctor Benítez,Vivienda,PSOE,assets/fotos/victor.png,82,84,56,8,50,79,Arquitecto municipal,CANDIDATO
+MIN33,Irene Soto,Vivienda,PSOE,assets/fotos/irene.png,79,81,67,6,60,71,Gestora de vivienda social,CANDIDATO
+MIN34,Alberto Méndez,Ciencia e Innovación,PSOE,assets/fotos/alberto.png,87,89,62,4,42,84,Físico investigador,ACTIVO
+MIN35,Sonia Galán,Ciencia e Innovación,PSOE,assets/fotos/sonia.png,82,86,65,5,54,77,Bióloga y divulgadora,CANDIDATO
+MIN36,Miguel Ángel Roca,Ciencia e Innovación,PSOE,assets/fotos/miguel.png,78,83,54,7,62,80,Emprendedor tecnológico,CANDIDATO
+MIN37,Manuel Garrido,Agricultura y Pesca,PSOE,assets/fotos/manuel.png,84,82,58,10,45,86,Ingeniero agrónomo,ACTIVO
+MIN38,Alicia Pardo,Agricultura y Pesca,PSOE,assets/fotos/alicia.png,79,85,61,7,55,75,Experta en PAC europea,CANDIDATO
+MIN39,Ramón Tejada,Agricultura y Pesca,PSOE,assets/fotos/ramon.png,88,76,55,12,38,88,Representante pesquero,CANDIDATO
+MIN40,Julio Castaño,Transportes,PSOE,assets/fotos/julio.png,75,79,48,26,64,81,Ingeniero de Caminos,ACTIVO
+MIN41,Esther Molina,Transportes,PSOE,assets/fotos/esther.png,82,87,56,8,52,79,Gestora ferroviaria,CANDIDATO
+MIN42,Rubén Cabrera,Transportes,PSOE,assets/fotos/ruben.png,86,77,52,11,44,74,Exconcejal de movilidad,CANDIDATO
+MIN43,Noelia Serrano,Igualdad,PSOE,assets/fotos/noelia.png,83,78,66,5,68,69,Jurista de derechos,ACTIVO
+MIN44,Gema Ortiz,Igualdad,PSOE,assets/fotos/gema.png,78,83,61,4,56,76,Socióloga e investigadora,CANDIDATO
+MIN45,Miriam Valero,Igualdad,PSOE,assets/fotos/miriam.png,87,74,64,6,48,71,Activista social,CANDIDATO
+MIN46,Adrián Blanco,Cultura y Deporte,PSOE,assets/fotos/adrian.png,85,80,69,6,50,75,Gestor cultural,ACTIVO
+MIN47,Lidia Navarro,Cultura y Deporte,PSOE,assets/fotos/lidia.png,81,84,65,4,46,72,Exdeportista olímpica,CANDIDATO
+MIN48,Jorge Ibáñez,Cultura y Deporte,PSOE,assets/fotos/jorge.png,77,79,62,9,62,80,Productor audiovisual,CANDIDATO

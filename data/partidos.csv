@@ -1,10 +1,12 @@
 id,name,abbr,color,seats,ideo
-PSOE,Partido Socialista,PSOE,#e11d48,121,-35
-PP,Partido Popular,PP,#2563eb,137,40
-VOX,Vox,VOX,#22c55e,33,85
-SUMAR,Sumar,SMR,#ec4899,31,-70
-ERC,Esquerra Republicana,ERC,#f59e0b,7,-50
-JUNTS,Junts per Catalunya,JUNTS,#06b6d4,7,25
-PNV,Partido Nacionalista Vasco,PNV,#16a34a,5,15
-BILDU,EH Bildu,BILDU,#84cc16,6,-80
-OTROS,BNG / CC / UPN,OTR,#94a3b8,3,0
+PSOE,Partido Socialista,PSOE,#e11d48,117,-35
+PP,Partido Popular,PP,#2563eb,132,40
+VOX,Vox,VOX,#22c55e,52,85
+F_AMPLIO,Frente Amplio (Sumar),FA,#ec4899,10,-70
+ERC,Esquerra Republicana,ERC,#f59e0b,11,-50
+JUNTS,Junts per Catalunya,JUNTS,#06b6d4,5,25
+PNV,Partido Nacionalista Vasco,PNV,#16a34a,3,15
+BILDU,EH Bildu,BILDU,#84cc16,7,-80
+AA,Adelante Andalucía,AA,#10b981,4,-75
+COMP,Compromís - Front Valencià,COMP,#f97316,3,-60
+OTROS,BNG (2) / CC (2) / UPN-PP (2),OTR,#94a3b8,6,0

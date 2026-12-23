@@ -1,6 +1,29 @@
 id,name,type,logo,ideo,alcance_millones,credibilidad,rel_gobierno,status
-MED1,El Diario Nacional,PERIODICO,assets/logos/diario.png,-25,2.4,78,20,ACTIVO
-MED2,La Razón Política,PERIODICO,assets/logos/razon.png,45,1.6,72,-35,ACTIVO
-MED3,Canal 24h,TV,assets/logos/c24.png,0,3.1,80,10,ACTIVO
-MED4,La Sexta Noticias,TV,assets/logos/sexta.png,-30,2.8,74,15,ACTIVO
-MED5,Radio Nacional Política,RADIO,assets/logos/rne.png,-10,1.9,76,18,ACTIVO
+MED1,El País,PERIODICO,assets/logos/elpais.png,-35,3.2,82,25,ACTIVO
+MED2,El Mundo,PERIODICO,assets/logos/elmundo.png,40,2.7,76,-30,ACTIVO
+MED3,ABC,PERIODICO,assets/logos/abc.png,60,1.9,74,-40,ACTIVO
+MED4,La Razón,PERIODICO,assets/logos/larazon.png,55,1.5,68,-38,ACTIVO
+MED5,La Vanguardia,PERIODICO,assets/logos/lavanguardia.png,-10,2.4,80,10,ACTIVO
+MED6,elDiario.es,PERIODICO,assets/logos/eldiario.png,-55,1.8,74,30,ACTIVO
+MED7,El Confidencial,PERIODICO,assets/logos/elconfidencial.png,15,2.5,81,-12,ACTIVO
+MED8,OKDIARIO,PERIODICO,assets/logos/okdiario.png,75,1.4,48,-70,ACTIVO
+MED9,Público,PERIODICO,assets/logos/publico.png,-68,1.1,64,22,ACTIVO
+MED10,El Español,PERIODICO,assets/logos/elespanol.png,30,2.3,73,-25,ACTIVO
+MED11,Libertad Digital,PERIODICO,assets/logos/libertaddigital.png,70,0.9,55,-60,ACTIVO
+MED12,Expansión,PERIODICO,assets/logos/expansion.png,35,1.2,83,-15,ACTIVO
+MED13,Cinco Días,PERIODICO,assets/logos/cincodias.png,-5,0.9,84,5,ACTIVO
+MED14,20minutos,PERIODICO,assets/logos/20minutos.png,0,2.1,72,0,ACTIVO
+MED15,El Debate,PERIODICO,assets/logos/eldebate.png,62,1.1,62,-48,ACTIVO
+MED16,TVE (La 1),TV,assets/logos/tve.png,-15,4.2,78,20,ACTIVO
+MED17,Antena 3 Noticias,TV,assets/logos/antena3.png,25,4.8,79,-20,ACTIVO
+MED18,laSexta,TV,assets/logos/lasexta.png,-40,3.6,72,22,ACTIVO
+MED19,Telecinco,TV,assets/logos/telecinco.png,10,3.4,66,-5,ACTIVO
+MED20,Cuatro,TV,assets/logos/cuatro.png,5,2.1,68,0,ACTIVO
+MED21,Canal 24h,TV,assets/logos/c24h.png,-10,1.6,82,12,ACTIVO
+MED22,Telemadrid,TV,assets/logos/telemadrid.png,38,1.1,65,-35,ACTIVO
+MED23,TV3,TV,assets/logos/tv3.png,-45,1.7,74,-22,ACTIVO
+MED24,Cadena SER,RADIO,assets/logos/ser.png,-40,4.1,80,28,ACTIVO
+MED25,COPE,RADIO,assets/logos/cope.png,52,3.6,77,-42,ACTIVO
+MED26,Onda Cero,RADIO,assets/logos/ondacero.png,18,2.3,81,-15,ACTIVO
+MED27,RNE (Radio Nacional),RADIO,assets/logos/rne.png,-12,1.4,78,18,ACTIVO
+MED28,esRadio,RADIO,assets/logos/esradio.png,78,0.8,58,-72,ACTIVO

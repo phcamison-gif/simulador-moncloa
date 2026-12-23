@@ -1,0 +1,133 @@
+perfil,tono,tema,texto
+ciudadano,apoyo,,"Por una vez, el Gobierno hace algo útil."
+ciudadano,apoyo,,"No soy de {PARTIDO}, pero esto está bien."
+ciudadano,apoyo,,{PRESIDENTE} ha estado a la altura.
+ciudadano,apoyo,,Me ha sorprendido para bien.
+ciudadano,apoyo,,Ya era hora de que alguien se mojara.
+ciudadano,critica,,"Así no, {PRESIDENTE}."
+ciudadano,critica,,Mucho anuncio y poca solución.
+ciudadano,critica,,Yo a {PARTIDO} no le vuelvo a votar.
+ciudadano,critica,,¿Quién asesora a este Gobierno?
+ciudadano,critica,,Seguimos igual o peor.
+ciudadano,critica,vivienda,Con mi sueldo no llego ni a una habitación.
+ciudadano,critica,vivienda,Treinta años y en casa de mis padres. Gracias.
+ciudadano,critica,sanidad,Tres meses esperando cita. Tres.
+ciudadano,critica,sanidad,Mi centro de salud no da abasto.
+ciudadano,critica,energia,La factura de la luz ya parece una hipoteca.
+ciudadano,critica,transporte,Hora y media parado en el andén de {CCAA}.
+ciudadano,critica,corrupcion,Siempre los mismos y siempre pagamos nosotros.
+ciudadano,apoyo,sanidad,Se nota el refuerzo en mi hospital.
+aliado,apoyo,,"Gestión seria frente al ruido. Bien, {PRESIDENTE}."
+aliado,apoyo,,Gobernar es esto. Adelante.
+aliado,critica,,"Apoyamos al Gobierno, pero esto hay que corregirlo."
+hostil,critica,,Otra chapuza de {PARTIDO}. Dimisión ya.
+hostil,critica,,{PRESIDENTE} no se entera o no quiere enterarse.
+hostil,apoyo,,Hasta un reloj parado acierta dos veces al día.
+humorista,critica,,{PRESIDENTE} anuncia que anunciará un anuncio.
+humorista,critica,,Plan del Gobierno: esperar a que se nos olvide.
+humorista,apoyo,,El Gobierno ha hecho algo bien. Revisen sus calendarios.
+periodista,apoyo,,La Moncloa gana el relato de la semana.
+periodista,apoyo,,Movimiento hábil: la oposición se queda sin argumento.
+periodista,critica,,Fuentes internas admiten nervios en La Moncloa.
+periodista,critica,,El Gobierno llega tarde y sin explicación clara.
+sindicato,apoyo,,Un avance fruto de la movilización.
+sindicato,critica,,"Si no hay rectificación, habrá movilizaciones."
+oposicion,critica,,España no aguanta más improvisación.
+oposicion,critica,,Exigimos explicaciones urgentes en el Congreso.
+bulo,critica,,BOMBA: el Gobierno prepara un impuesto por tener ventana.
+bulo,critica,,Dicen que {PRESIDENTE} veranea a cargo de los fondos europeos. Pásalo.
+bulo,critica,,Van a prohibir la siesta en {CCAA}. Que no lo oculten.
+ciudadano,apoyo,,Por fin alguien toma decisiones en vez de mirar las encuestas.
+ciudadano,apoyo,,Me da igual el color del partido; si esto sale bien ganamos todos.
+ciudadano,apoyo,,Le doy mi voto de confianza a {PRESIDENTE} con esta medida.
+ciudadano,apoyo,,Se agradece ver algo de sentido común en la política española.
+ciudadano,apoyo,,Ojalá sigan por esta línea y no se queden solo en el titular.
+ciudadano,apoyo,,En {CCAA} hacía falta un movimiento así desde hace años.
+ciudadano,critica,,Mucho tweet y mucho eslogan pero en el día a día seguimos igual.
+ciudadano,critica,,Da igual quién gobierne; la factura siempre llega a los mismos.
+ciudadano,critica,,Que se bajen del coche oficial y vengan a {CCAA} a ver la realidad.
+ciudadano,critica,,Esto de {PARTIDO} ya no hay quien se lo crea.
+ciudadano,critica,,Cada semana una polémica nueva para tapar la de la semana pasada.
+ciudadano,critica,,Me gustaría cobrar lo que cobra {MINISTRO} por equivocarse tanto.
+ciudadano,critica,,Un poco de vergüenza no vendría mal antes de salir a dar ruedas de prensa.
+ciudadano,critica,vivienda,He visto trasteros en {CCAA} anunciados como estudios acogedores por 900 euros.
+ciudadano,critica,vivienda,Piden nómina de dos mil euros y tres avales para un piso sin ascensor.
+ciudadano,critica,vivienda,A este paso voy a heredar una habitación compartida.
+ciudadano,critica,vivienda,Los jóvenes en {CCAA} no nos vamos de casa porque no nos dejan.
+ciudadano,apoyo,vivienda,Por fin alguien se toma en serio el drama de los alquileres.
+ciudadano,apoyo,vivienda,A ver si con la nueva vivienda pública bajan de una vez los precios en {CCAA}.
+ciudadano,critica,sanidad,Me dan cita para el especialista el año que viene; para entonces ya me he curado solo.
+ciudadano,critica,sanidad,Las urgencias en {CCAA} parecen la sala de espera de un aeropuerto en agosto.
+ciudadano,critica,sanidad,Sin médicos en atención primaria no hay estado del bienestar que valga.
+ciudadano,apoyo,sanidad,Ayer me atendieron en el centro de salud en diez minutos; se nota el refuerzo.
+ciudadano,apoyo,sanidad,Invertir en sanidad pública en {CCAA} siempre es dinero bien gastado.
+ciudadano,critica,economia,Fui al supermercado a por cuatro cosas y me gasté cincuenta euros.
+ciudadano,critica,economia,El sueldo dura hasta el día 15; el resto es supervivencia.
+ciudadano,critica,economia,Otra vuelta de tuerca fiscal mientras las grandes fortunas siguen tranquilas.
+ciudadano,critica,economia,Los autónomos en {CCAA} estamos ahogados a cuotas y papeleo.
+ciudadano,apoyo,economia,Al menos este mes el carrito de la compra no se ha disparado tanto.
+ciudadano,apoyo,economia,Se nota algo más de movimiento y contratación en mi sector en {CCAA}.
+ciudadano,critica,energia,Poner la lavadora a las dos de la madrugada parece un deporte de riesgo.
+ciudadano,critica,energia,Con lo que pago de luz en {CCAA} ya me podrían dar acciones de la eléctrica.
+ciudadano,apoyo,energia,Desde que pusimos placas con la ayuda hemos bajado la factura a la mitad.
+ciudadano,apoyo,energia,Al menos el recibo de este mes da un pequeño respiro.
+ciudadano,critica,transporte,Cercanías en {CCAA} es una lotería diaria; nunca sabes si llegas al trabajo.
+ciudadano,critica,transporte,Retraso otra vez en la línea y ni una explicación por megafonía.
+ciudadano,critica,transporte,Con el precio del gasoil llenar el depósito cuesta un ojo de la cara.
+ciudadano,apoyo,transporte,El abono de transporte público me está salvando el mes en {CCAA}.
+ciudadano,apoyo,transporte,Por fin una inversión seria en trenes y carreteras para {CCAA}.
+ciudadano,critica,educacion,Treinta alumnos por aula en {CCAA} y luego piden calidad educativa.
+ciudadano,critica,educacion,La vuelta al cole es el segundo impuesto más duro del año.
+ciudadano,apoyo,educacion,Las becas y el comedor gratuito alivian muchísimo a las familias.
+ciudadano,critica,corrupcion,No importa el partido; en cuanto huelen un contrato público se vuelven todos iguales.
+ciudadano,critica,corrupcion,Cada vez que sale un audio nuevo en {CCAA} se me quitan las ganas de votar.
+ciudadano,critica,corrupcion,¿De verdad nadie en el ministerio de {MINISTRO} se enteró de nada?
+ciudadano,apoyo,corrupcion,Me alegra ver que al menos esta vez han reaccionado rápido y sin taparlo.
+ciudadano,critica,campo,Los agricultores en {CCAA} trabajan a pérdidas mientras el supermercado duplica el precio.
+ciudadano,apoyo,campo,Bien por defender al sector primario antes de que se vacíen los pueblos.
+ciudadano,critica,territorial,Aquí siempre se negocia para los mismos y {CCAA} sigue esperando su turno.
+ciudadano,apoyo,territorial,Hablar y llegar a acuerdos entre territorios es mucho mejor que crispar.
+aliado,apoyo,,Hoy {PRESIDENTE} ha demostrado por qué era necesaria una mayoría estable.
+aliado,apoyo,,Los hechos hablan solos: menos ruido de la derecha y más gestión en {CCAA}.
+aliado,apoyo,,Respaldo total a {MINISTRO} frente a la campaña de acoso y derribo.
+aliado,apoyo,,Mientras la oposición solo grita {PARTIDO} saca adelante las reformas.
+aliado,critica,,Somos leales a {PARTIDO} pero esta decisión en {CCAA} necesita una explicación.
+aliado,critica,,Cuidado con ceder al marco de la oposición en esto; nuestra gente no lo entenderá.
+hostil,critica,,Ni un día sin un ridículo nuevo de {PRESIDENTE}. Es insoportable.
+hostil,critica,,{MINISTRO} no serviría ni para llevar una comunidad de vecinos.
+hostil,critica,,La ruina de España tiene nombre y apellidos: {PARTIDO}.
+hostil,critica,,Si queda algo de dignidad en La Moncloa deberían convocar elecciones mañana.
+hostil,critica,,En {CCAA} no pueden ni ver a {PRESIDENTE} después de esta semana.
+hostil,apoyo,,Vaya milagro: por una vez no han metido la pata hasta el fondo.
+hostil,apoyo,,No me fío ni un pelo de {PARTIDO} pero en esto concreto tienen razón.
+humorista,critica,,Lo bueno de la política española es que nunca necesitas guionistas de comedia.
+humorista,critica,,{PRESIDENTE} creando una comisión para estudiar por qué no funcionan las comisiones.
+humorista,critica,,Resumen de la rueda de prensa de {MINISTRO}: muchas palabras y cero respuestas.
+humorista,critica,,Si la crisis ocurre en {CCAA} un viernes a las tres de la tarde técnicamente no cuenta.
+humorista,critica,,El plan B de {PARTIDO} es hacer exactamente lo mismo que el plan A pero con otro eslogan.
+humorista,apoyo,,Inédito: hoy en el Congreso han aprobado algo útil y casi se les cae la cúpula.
+humorista,apoyo,,Se ha aprobado una medida sensata; disfrutemos estos diez minutos de paz social.
+periodista,apoyo,,El equipo de La Moncloa marca la agenda y descoloca a la oposición en {CCAA}.
+periodista,apoyo,,Cierre de semana sólido para {PRESIDENTE} que gana oxígeno en el Congreso.
+periodista,apoyo,,Los datos macroeconómicos respaldan hoy el discurso oficial de {PARTIDO}.
+periodista,critica,,Crece la inquietud en los pasillos del Congreso tras la última maniobra de {MINISTRO}.
+periodista,critica,,Los socios de investidura lanzan un aviso serio a {PRESIDENTE} antes del pleno.
+periodista,critica,,La falta de explicaciones claras abre una brecha de credibilidad en {PARTIDO}.
+periodista,critica,corrupcion,El cerco judicial sobre los contratos públicos complica la agenda de La Moncloa.
+periodista,critica,economia,Bruselas y los mercados toman nota del desvío presupuestario tras las medidas de esta semana.
+sindicato,apoyo,,La presión en la calle funciona: paso importante para los trabajadores de {CCAA}.
+sindicato,apoyo,,Valoramos positivamente el acuerdo pero vigilaremos su cumplimiento al detalle.
+sindicato,critica,,No vamos a aceptar ni un recorte en derechos laborales. O rectifican o salimos a la calle.
+sindicato,critica,economia,Con la inflación actual los salarios en {CCAA} no pueden seguir perdiendo poder adquisitivo.
+sindicato,critica,sanidad,Exigimos plantillas suficientes y el fin de la precariedad en los centros públicos.
+oposicion,critica,,{PRESIDENTE} está agotado y su único plan es resistir un día más en el sillón.
+oposicion,critica,,La negligencia de {MINISTRO} nos cuesta dinero y prestigio a todos los españoles.
+oposicion,critica,,Mientras {PARTIDO} negocia sus apoyos las familias de {CCAA} no llegan a fin de mes.
+oposicion,critica,economia,Más deuda y más impuestos: la receta de siempre para el fracaso de siempre.
+oposicion,critica,corrupcion,Exigimos la dimisión inmediata de {MINISTRO} y que devuelvan hasta el último euro.
+oposicion,apoyo,,Cuando el Gobierno copia nuestras propuestas en {CCAA} por algo será.
+bulo,critica,,URGENTE: un primo de un asesor confirma que van a cobrar por respirar cerca de un parque en {CCAA}.
+bulo,critica,,Exclusiva que no verás en la tele: {PARTIDO} va a sustituir el euro por vales del Gobierno.
+bulo,critica,,Filtrado en un grupo de Telegram: {MINISTRO} quiere prohibir los domingos de paella. Difunde.
+bulo,critica,,ALERTA: a partir del lunes multarán a quien tenga más de dos electrodomésticos encendidos en {CCAA}.
+bulo,critica,,Me lo ha mandado alguien muy cercano a La Moncloa: el WiFi público va a ser obligatorio con DNI.

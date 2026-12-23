@@ -1,20 +1,20 @@
 name,seats,pop,apoyo,tension,flag,provs
-Andalucía,61,8.6 M,34,40,#007a3d,Almería;Cádiz;Córdoba;Granada;Huelva;Jaén;Málaga;Sevilla
-Cataluña,48,8.0 M,38,56,#f1bf00,Barcelona;Girona;Lleida;Tarragona
-C. de Madrid,37,7.0 M,28,52,#c60b1e,Madrid
-C. Valenciana,33,5.3 M,35,44,#f1bf00,Alicante;Castellón;Valencia
-Castilla y León,31,2.4 M,29,36,#c60b1e,Ávila;Burgos;León;Palencia;Salamanca;Segovia;Soria;Valladolid;Zamora
-Galicia,23,2.7 M,31,34,#009fe3,A Coruña;Lugo;Ourense;Pontevedra
-C.-La Mancha,21,2.1 M,39,34,#9d2235,Albacete;Ciudad Real;Cuenca;Guadalajara;Toledo
-País Vasco,18,2.2 M,37,39,#009b48,Álava;Gipuzkoa;Bizkaia
-Canarias,15,2.2 M,35,48,#0055a4,Las Palmas;Santa Cruz de Tenerife
-Aragón,13,1.3 M,36,32,#fcdd09,Huesca;Teruel;Zaragoza
-R. de Murcia,10,1.6 M,27,41,#9b1c2c,Murcia
-Extremadura,9,1.0 M,40,33,#00a651,Badajoz;Cáceres
-Illes Balears,8,1.2 M,33,45,#6c2c91,Baleares
-Asturias,7,1.0 M,42,35,#0066b3,Asturias
-Cantabria,5,0.6 M,32,30,#d52b1e,Cantabria
-Navarra,5,0.7 M,39,30,#ce1126,Navarra
-La Rioja,4,0.3 M,33,28,#009639,La Rioja
-Ceuta,1,83k,30,50,#111827,Ceuta
-Melilla,1,85k,29,55,#0ea5e9,Melilla
+Andalucía,61,8600000,34,40,#007a3d,Almería;Cádiz;Córdoba;Granada;Huelva;Jaén;Málaga;Sevilla
+Cataluña,48,8000000,38,56,#f1bf00,Barcelona;Girona;Lleida;Tarragona
+C. de Madrid,37,7000000,28,52,#c60b1e,Madrid
+C. Valenciana,33,5300000,35,44,#f1bf00,Alicante;Castellón;Valencia
+Castilla y León,31,2400000,29,36,#c60b1e,Ávila;Burgos;León;Palencia;Salamanca;Segovia;Soria;Valladolid;Zamora
+Galicia,23,2700000,31,34,#009fe3,A Coruña;Lugo;Ourense;Pontevedra
+C.-La Mancha,21,2100000,39,34,#9d2235,Albacete;Ciudad Real;Cuenca;Guadalajara;Toledo
+País Vasco,18,2200000,37,39,#009b48,Álava;Gipuzkoa;Bizkaia
+Canarias,15,2200000,35,48,#0055a4,Las Palmas;Santa Cruz de Tenerife
+Aragón,13,1300000,36,32,#fcdd09,Huesca;Teruel;Zaragoza
+R. de Murcia,10,1600000,27,41,#9b1c2c,Murcia
+Extremadura,9,1000000,40,33,#00a651,Badajoz;Cáceres
+Illes Balears,8,1200000,33,45,#6c2c91,Baleares
+Asturias,7,1000000,42,35,#0066b3,Asturias
+Cantabria,5,600000,32,30,#d52b1e,Cantabria
+Navarra,5,700000,39,30,#ce1126,Navarra
+La Rioja,4,300000,33,28,#009639,La Rioja
+Ceuta,1,83000,30,50,#111827,Ceuta
+Melilla,1,85000,29,55,#0ea5e9,Melilla

@@ -1,8 +1,29 @@
 id,titulo,tipo,categoria,val_min,val_max,val_actual,explicacion,imp_pib,imp_paro,imp_inf,imp_deuda,imp_ue
 IRPF,IRPF (Renta),SLIDER_IMPUESTO,Fiscal,10,45,22,Subirlo reduce déficit y frena consumo pero baja el apoyo de clases medias.,-0.15,0.1,-0.2,-0.8,5
 IVA,IVA general,SLIDER_IMPUESTO,Fiscal,15,25,21,Recaudación rápida; subirlo encarece la cesta de la compra y dispara la inflación.,-0.2,0.15,0.5,-0.9,4
+IVA_RED,IVA reducido (Alimentos y Transporte),SLIDER_IMPUESTO,Fiscal,0,12,10,Afecta directamente a bienes básicos y al coste de la vida de las familias.,-0.1,0.05,0.6,-0.4,1
 SOC,Impuesto de Sociedades,SLIDER_IMPUESTO,Fiscal,10,35,25,Afecta a la inversión empresarial y la recaudación.,-0.25,0.2,0,-0.5,2
+PAT,Impuesto sobre el Patrimonio,SLIDER_IMPUESTO,Fiscal,0,5,2,Grava grandes patrimonios; alto valor simbólico pero riesgo de fuga de capitales.,-0.08,0.03,0,-0.25,1
+FORT,Impuesto a Grandes Fortunas,SLIDER_IMPUESTO,Fiscal,0,5,1.7,Gravamen estatal de solidaridad para patrimonios superiores a 3 millones.,-0.06,0.02,0,-0.2,2
+BANCA,Gravamen extraordinario a la Banca,SLIDER_IMPUESTO,Fiscal,0,10,4.8,Grava márgenes de intereses; buena recaudación pero reduce crédito a pymes.,-0.1,0.05,0.05,-0.35,0
+ENERG,Gravamen a Energéticas,SLIDER_IMPUESTO,Fiscal,0,8,1.2,Grava beneficios extraordinarios; puede frenar inversión en renovables.,-0.12,0.04,0.08,-0.3,1
+HIDRO,Impuesto de Hidrocarburos (Diésel y Gasolina),SLIDER_IMPUESTO,Fiscal,10,60,40,Afecta a transportistas y precios de consumo pero impulsa la transición verde.,-0.15,0.08,0.35,-0.5,4
+TABACO,Impuestos Especiales (Tabaco y Alcohol),SLIDER_IMPUESTO,Fiscal,10,80,52,Recaudación estable y mejora de salud pública con bajo coste político.,-0.03,0,0.05,-0.2,2
+TASA_GOOG,Tasa Google (Servicios Digitales),SLIDER_IMPUESTO,Fiscal,0,8,3,Grava ingresos de grandes plataformas digitales extranjeras en España.,-0.04,0,0.02,-0.15,-1
+TOBIN,Tasa Tobin (Transacciones Financieras),SLIDER_IMPUESTO,Fiscal,0,1,0.2,Pequeño gravamen a la compraventa de acciones; reduce especulación.,-0.05,0.01,0,-0.15,1
+PLAST,Impuesto a los Envases de Plástico,SLIDER_IMPUESTO,Fiscal,0,3,0.45,Encarece envases no reutilizables y favorece objetivos ecológicos de la UE.,-0.04,0.02,0.1,-0.1,3
+SUC,Impuesto de Sucesiones y Donaciones,SLIDER_IMPUESTO,Fiscal,0,35,12,Tributo muy sensible socialmente con fuertes diferencias territoriales.,-0.05,0,0,-0.25,0
+COTIZ,Cotizaciones Sociales (Empresa),SLIDER_IMPUESTO,Fiscal,15,35,23.6,Financia las pensiones pero encarece la contratación de nuevos trabajadores.,-0.18,0.25,0.05,-0.7,2
+IBI,Marco estatal del IBI y Vivienda,SLIDER_IMPUESTO,Fiscal,0.4,1.3,0.7,Incide en los ingresos municipales y el coste de mantener la vivienda.,-0.03,0,0.02,-0.15,0
 SAN,Gasto en Sanidad,SLIDER_GASTO,Social,40,100,68,Mejora el apoyo social y reduce la tensión pero aumenta el gasto público.,0.1,-0.1,0.1,0.6,-2
 EDU,Gasto en Educación,SLIDER_GASTO,Social,30,100,55,Aumenta la productividad a largo plazo y mejora la imagen del Gobierno.,0.05,-0.05,0,0.4,1
 DEF,Gasto en Defensa (% PIB),SLIDER_GASTO,Defensa,0.8,3.5,1.5,Cumple compromisos con la OTAN y reduce presión externa.,0.05,-0.05,0,0.5,6
 PEN,Revalorización de Pensiones,SLIDER_GASTO,Social,0,10,3.8,Asegura el voto senior pero eleva fuertemente el gasto estructural.,0.1,0,0.2,0.9,-5
+INFRA,Gasto en Infraestructuras y Transportes,SLIDER_GASTO,Economía,20,100,45,Impulsa el empleo y vertebra territorios pero requiere fuerte inversión inicial.,0.22,-0.18,0.05,0.55,3
+VIV,Gasto en Vivienda Pública,SLIDER_GASTO,Social,10,100,25,Construye parque público y reduce la tensión por el alquiler en ciudades.,0.12,-0.08,0,0.35,1
+ID,Gasto en Ciencia e I+D+i,SLIDER_GASTO,Economía,10,100,32,Moderniza el modelo productivo y atrae talento tecnológico a medio plazo.,0.18,-0.1,0,0.3,4
+SEG,Gasto en Seguridad e Interior,SLIDER_GASTO,Interior,20,100,52,Refuerza Policía y Guardia Civil reduciendo la crispación y delincuencia.,0.02,-0.05,0,0.3,1
+DEP,Gasto en Dependencia y Cuidados,SLIDER_GASTO,Social,10,100,40,Alivia a familias con mayores dependientes y crea empleo en cuidados.,0.08,-0.12,0,0.35,0
+ENERG_G,Subvenciones a Transición Ecológica,SLIDER_GASTO,Energía,10,100,38,Acelera energías limpias y autoconsumo con respaldo de fondos europeos.,0.14,-0.08,-0.05,0.4,5
+AGR,Ayudas al Sector Primario y Campo,SLIDER_GASTO,Agricultura,10,100,35,Sostiene rentas agrarias y frena las protestas en la España rural.,0.06,-0.06,-0.05,0.25,1
+CULT,Gasto en Cultura y Deporte,SLIDER_GASTO,Cultura,10,100,28,Fomenta la industria audiovisual y el deporte base con bajo impacto en deuda.,0.04,-0.03,0,0.15,1
