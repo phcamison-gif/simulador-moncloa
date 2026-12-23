@@ -168,3 +168,16 @@ select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--glass-bo
 .map-inset { fill: none; stroke: var(--glass-border); stroke-dasharray: 4 4; }
 .ccaa-shape { stroke-width: 0.8; stroke-linejoin: round; }
 .ccaa-shape:hover { stroke-width: 1.8; }
+
+/* Política */
+.promesa { display: flex; gap: 8px; align-items: center; font-size: 13.5px; cursor: pointer; }
+.grafica { width: 100%; height: auto; margin-top: 8px; }
+.modal-card { max-height: 90vh; overflow-y: auto; }
+
+/* Eventos y redes */
+.opcion small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+#modal-desc { white-space: pre-line; }
+.red-panel { margin-bottom: 12px; }
+.red-panel select { width: 100%; max-width: none; margin-top: 8px; }
+.tendencia { margin-bottom: 8px; font-size: 13px; }
+.tendencia small { display: block; color: var(--muted); }

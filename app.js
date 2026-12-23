@@ -179,6 +179,7 @@ const FOLLOWUP_EVENTS = {
     ]
   },
   ...CABINET_EVENTS,
+  ESTALLIDO_RED: EVENTO_REDES,
   SANCION_UE_CENSURA: {
     id: 'SANCION_UE_CENSURA', category: 'LIBERTAD DE PRENSA · UE',
     title: 'Sanción europea por la censura a medios',
@@ -268,6 +269,8 @@ function syncNationalPopFromCCAA() {
 
 function applyEffects(fx = {}, targetCCAA = null, ministroRef = null) {
   if (fx.pop) {
+    // cuanto más popular eres, más cuesta seguir subiendo
+    if (fx.pop > 0) fx = { ...fx, pop: fx.pop * clamp(1 - (state.pop - 40) / 35, 0.15, 1) };
     // Impacto real por CCAA (más fuerte en la comunidad afectada)
     state.ccaa.forEach(c => {
       const factor = targetCCAA && c.name === targetCCAA ? 1.8 : 0.85;
@@ -298,9 +301,11 @@ function applyEffects(fx = {}, targetCCAA = null, ministroRef = null) {
     state.ministers = state.ministers.filter(m => m.name !== ministroRef); // la cartera queda vacante
     state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `Cese oficial: ${ministroRef} abandona el Consejo de Ministros.` });
   }
+  efectosEspeciales(fx);
+  efectosExtra(fx, targetCCAA);
   if (fx.restaurar) rectificarArea(fx.restaurar);
   if (fx.flag) state.flags[fx.flag] = state.week;
-  if (fx.later) state.queue.push({ week: state.week + fx.later.in, id: fx.later.id });
+  if (fx.later && Math.random() * 100 < (fx.later.prob ?? 100)) state.queue.push({ week: state.week + fx.later.in, id: fx.later.id });
 }
 
 // --- 6. GUARDAR Y CARGAR PARTIDA ---
@@ -317,11 +322,15 @@ function loadGame() {
     if (!saved?.party) return false;
     state = saved;
     initCabinet(); // partidas guardadas antes de este cambio
+    initPolitica();
+    initEventos();
     document.documentElement.style.setProperty('--accent', state.party.color);
     document.getElementById('start-screen').classList.remove('active');
     document.getElementById('game-screen').classList.add('active');
     renderAll();
-    if (state.pendingEvent) openEventModal(state.pendingEvent);
+    if (state.pol.fin) finDePartida(state.pol.fin.titulo, state.pol.fin.texto);
+    else if (!state.pol.promesas.length) abrirPrograma();
+    else if (state.pendingEvent) openEventModal(state.pendingEvent);
     return true;
   } catch {
     return false;
@@ -356,7 +365,7 @@ async function initApp() {
     tryLoadCSV('data/config.csv'),
     tryLoadCSV('data/partidos.csv'),
     tryLoadCSV('data/ccaa.csv'),
-    tryLoadCSV('data/eventos.csv'),
+    fetch('data/eventos.csv').then(r => r.ok ? r.text() : '').then(t => t.trim() ? leerCSV(t) : null).catch(() => null),
     tryLoadCSV('data/leyes_pge.csv'),
     tryLoadCSV('data/ministros.csv'),
     tryLoadCSV('data/medios.csv'),
@@ -388,14 +397,9 @@ async function initApp() {
   }
   if (eventsRows) {
     loadedCount++;
-    state.events = eventsRows.map(e => ({
-      id: e.id, category: e.category || 'CRISIS URGENTE', title: e.title, desc: e.desc,
-      options: [
-        { label: e.optA_label, fx: { pop: Number(e.optA_pop) || 0, pib: Number(e.optA_pib) || 0, tension: Number(e.optA_ten) || 0 } },
-        { label: e.optB_label, fx: { pop: Number(e.optB_pop) || 0, pib: Number(e.optB_pib) || 0, tension: Number(e.optB_ten) || 0 } }
-      ]
-    }));
+    state.events = eventsRows.map(filaAEvento);
   }
+  await cargarContenido();
   if (leyesPgeRows) {
     loadedCount++;
     state.sliders = leyesPgeRows.map(l => ({
@@ -488,6 +492,8 @@ function startGame(party) {
   };
   initCabinet();
   syncNationalPopFromCCAA();
+  initPolitica();
+  initEventos();
   state.prev = { ...state.prev, ...state.president, pop: state.pop };
 
   document.documentElement.style.setProperty('--accent', party.color);
@@ -498,7 +504,7 @@ function startGame(party) {
   generateCitizenTweet(`A ver qué tal lo hace ${state.president.name} al frente de ${state.party.abbr}.`);
   pushArticleFromCSV('GENERAL');
   renderAll();
-  openEventModal(state.events[0]);
+  abrirPrograma();
 }
 
 // --- 9. NAVEGACIÓN ---
@@ -532,17 +538,17 @@ function simulateOneWeek() {
   const econSkill = ((hacienda?.competencia || 70) + state.president.economia) / 2;
   const pibDelta = (econSkill - 60) / 220 + pibDeltaFromTax + (Math.random() - 0.5) * 0.08;
 
-  state.pib = +(state.pib + pibDelta).toFixed(2);
-  state.paro = clamp(+(state.paro - pibDelta * 0.35 + dSOC * 0.02).toFixed(1), 4, 30);
-  state.inf = clamp(+(state.inf + infDelta).toFixed(2), -1, 15);
-  state.deficit = +(state.deficit + deficitDelta).toFixed(2);
+  state.pib = +(state.pib + pibDelta - (state.pib - 1.8) * 0.06).toFixed(2); // tiende al equilibrio
+  state.paro = clamp(+(state.paro - pibDelta * 0.35 + dSOC * 0.02 - (state.paro - 11.4) * 0.02).toFixed(2), 4, 30);
+  state.inf = clamp(+(state.inf + infDelta - (state.inf - 2.6) * 0.04).toFixed(2), -1, 15);
+  state.deficit = +(state.deficit + deficitDelta - (state.deficit + 3.1) * 0.04).toFixed(2);
   state.dinero = Math.round(state.dinero + (pibDelta * 180) + (deficitDelta * 250));
 
   // Prima de riesgo, deuda y UE (sin redondeo que anule el bono)
   const ueBonus = (state.president.ue - 50) / 20;
   const primaShift = (state.deficit < -3.5 ? 2.5 : -0.6) - ueBonus * 0.5;
   state.prima = Math.max(25, Math.round(state.prima + primaShift));
-  state.deuda = Math.max(50, +(state.deuda - state.deficit * 0.04 - ueBonus * 0.05).toFixed(2));
+  state.deuda = Math.max(50, +(state.deuda - state.deficit * 0.012 - ueBonus * 0.05).toFixed(2));
   if (dDEF > 0) state.president.ue = clamp(state.president.ue + 0.5, 0, 100);
 
   // Sanidad + Interior + Firmeza + Resiliencia
@@ -554,6 +560,11 @@ function simulateOneWeek() {
 
   applyEffects({ pop: popDelta, tension: tenDelta });
   efectosSemanalesGabinete();
+  semanaPolitica();
+  semanaRedes();
+  if (state.pendingEvent || state.pol.accionPendiente) return;
+  const aplazado = recuperarAplazado();
+  if (aplazado) { state.pendingEvent = aplazado; return; }
 
   if (state.tension >= 65) {
     state.president.resiliencia = clamp(state.president.resiliencia - 2);
@@ -601,9 +612,13 @@ function simulateOneWeek() {
       body: `La baja sintonía dentro del gabinete empieza a pasar factura a la credibilidad del Ejecutivo.`
     });
   }
+
+  state.pendingEvent = sortearEvento(); // probabilidad semanal de cada evento
 }
 
 function nextTurn(weeks) {
+  if (state.pol.fin) return finDePartida(state.pol.fin.titulo, state.pol.fin.texto);
+  if (!state.pol.promesas.length) return abrirPrograma();
   if (state.pendingEvent) { openEventModal(state.pendingEvent); return; }
   if (weeks > 1 && !confirm(`¿Avanzar ${weeks} semanas delegando decisiones rutinarias?`)) return;
 
@@ -615,71 +630,18 @@ function nextTurn(weeks) {
 
   for (let i = 0; i < weeks; i++) {
     simulateOneWeek();
-    if (state.pendingEvent) break;
+    if (state.pendingEvent || state.pol.accionPendiente) break;
   }
 
   state.actions = state.maxActionsPerWeek;
   state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `Avance hasta sem. ${state.week}. PIB: ${state.pib}%, Apoyo: ${state.pop}%, Tensión: ${Math.round(state.tension)}.` });
 
-  if (!state.pendingEvent) {
-    const ev = state.events[Math.floor(Math.random() * state.events.length)];
-    openEventModal(ev);
-  } else {
-    openEventModal(state.pendingEvent);
-  }
   renderAll();
+  if (resolverPendiente()) return;
+  if (state.pendingEvent) openEventModal(state.pendingEvent);
 }
 
 // --- 11. VENTANAS EMERGENTES, PRENSA Y REDES ---
-function openEventModal(ev) {
-  state.pendingEvent = ev;
-  const ccaaName = state.ccaa[Math.floor(Math.random() * state.ccaa.length)].name;
-  const minName = ev.ministroRef || state.ministers[Math.floor(Math.random() * state.ministers.length)]?.name || 'el ministro';
-  const extra = { ccaa: ccaaName, ministro: minName };
-
-  const title = fillTemplate(ev.title, extra);
-  document.getElementById('modal-category').textContent = ev.category || 'CRISIS URGENTE';
-  document.getElementById('modal-title').textContent = title;
-  document.getElementById('modal-meta').textContent = `${getFormattedDate(state.currentDate)} · Requiere decisión presidencial`;
-  document.getElementById('modal-desc').textContent = fillTemplate(ev.desc, extra);
-  document.getElementById('modal-options').innerHTML = ev.options.map((o, i) =>
-    `<button class="btn" onclick="resolveEvent(${i}, '${title.replace(/'/g, '')}', '${ccaaName}', '${minName.replace(/'/g, '')}')">${fillTemplate(o.label, extra)}</button>`
-  ).join('');
-
-  document.getElementById('event-modal').classList.remove('hidden');
-}
-
-function resolveEvent(optIdx, resolvedTitle, ccaaName, minName) {
-  const ev = state.pendingEvent;
-  const o = ev.options[optIdx];
-  const fx = o.fx || {};
-  const carismaBonus = (state.president.carisma - 50) * 0.03;
-
-  applyEffects({ ...fx, pop: (fx.pop || 0) + carismaBonus }, ccaaName, minName);
-
-  state.calendar.unshift({ date: getFormattedDate(state.currentDate), week: state.week, text: `Decisión en "${resolvedTitle}": ${o.label}` });
-
-  if (state.mediaPeople && state.mediaPeople.length > 0) {
-    const pm = state.mediaPeople[Math.floor(Math.random() * state.mediaPeople.length)];
-    const media = state.medias.find(m => m.id === pm.media_id);
-    const headline = pickFromPool((fx.pop || 0) >= 0 ? pm.titular_afavor : pm.titular_encontra, { ccaa: ccaaName, evento: resolvedTitle });
-    state.mediaArticles.unshift({
-      paper: media?.name || 'Prensa Nacional', ideo: (Number(pm.ideo) || 0) >= 0 ? 'Derecha' : 'Centro-Izquierda',
-      author: pm.name, headline,
-      lead: `${pm.name} analiza la respuesta de ${state.president.name} tras "${resolvedTitle}".`,
-      body: `La decisión adoptada por el Gobierno deja el apoyo nacional en el ${state.pop}% y la tensión en ${Math.round(state.tension)}/100.`
-    });
-  }
-  pushArticleFromCSV('CRISIS', { ccaa: ccaaName, evento: resolvedTitle });
-
-  generateVerifiedTweet((fx.pop || 0) >= 0, { ccaa: ccaaName, evento: resolvedTitle });
-  generateCitizenTweet(`Después de lo que ha hecho ${state.president.name} con "${resolvedTitle}", no sé ni qué pensar.`);
-
-  state.pendingEvent = null;
-  document.getElementById('event-modal').classList.add('hidden');
-  renderAll();
-}
-
 function pushArticleFromCSV(tema = 'GENERAL', extra = {}) {
   if (!state.articleTemplates || !state.articleTemplates.length) return;
   const pool = state.articleTemplates.filter(a => a.tema === tema);
@@ -696,16 +658,6 @@ function generateVerifiedTweet(positive = true, extra = {}) {
     name: rs.name, handle: rs.handle, foto: rs.foto || '', verified: true, text: pickFromPool(rawPool, extra),
     likes: Math.floor(Math.random() * 6000 + 800), replies: Math.floor(Math.random() * 700 + 50),
     rt: Math.floor(Math.random() * 1200 + 100), views: (Math.random() * 250 + 30).toFixed(0) + 'K'
-  });
-}
-
-function generateCitizenTweet(text) {
-  const names = ['Marta L.', 'Javi_98', 'Laura Gómez', 'PedroM', 'Ciudadano Hart@'];
-  const pick = names[Math.floor(Math.random() * names.length)];
-  state.tweets.unshift({
-    name: pick, handle: '@' + pick.toLowerCase().replace(/[^a-z0-9]/g, '') + Math.floor(Math.random() * 99),
-    foto: '', verified: false, text, likes: Math.floor(Math.random() * 1200), replies: Math.floor(Math.random() * 140),
-    rt: Math.floor(Math.random() * 300), views: (Math.random() * 40 + 2).toFixed(1) + 'K'
   });
 }
 
@@ -793,7 +745,7 @@ function renderAll() {
 
   document.getElementById('kpi-pop').innerHTML = `${pop}% ${deltaTag(pop, +state.prev.pop.toFixed(1), '%')}`;
   document.getElementById('kpi-pib').innerHTML = `${state.pib >= 0 ? '+' : ''}${state.pib}% ${deltaTag(state.pib, state.prev.pib, '%')}`;
-  document.getElementById('kpi-paro').innerHTML = `${state.paro}% ${deltaTag(state.paro, state.prev.paro, '%', true)}`;
+  document.getElementById('kpi-paro').innerHTML = `${state.paro.toFixed(1)}% ${deltaTag(+state.paro.toFixed(1), +state.prev.paro.toFixed(1), '%', true)}`;
   document.getElementById('kpi-deuda').innerHTML = `${state.deuda}% ${deltaTag(state.deuda, state.prev.deuda, '%', true)}`;
   document.getElementById('kpi-ten').innerHTML = `${ten} ${deltaTag(ten, Math.round(state.prev.tension), '', true)}`;
   document.getElementById('kpi-act').textContent = `${state.actions}/${state.maxActionsPerWeek}`;
@@ -808,6 +760,8 @@ function renderAll() {
   renderLaws();
   renderTVAndX();
   renderCalendar();
+  renderPolitica();
+  renderRedes();
 }
 
 function renderSummaryExplanations() {
@@ -855,7 +809,7 @@ function renderMails() {
 function openMail(i) {
   state.mails[i].unread = false;
   const m = state.mails[i];
-  document.getElementById('mail-viewer').innerHTML = `<h3>${m.subject}</h3><p class="muted" style="margin:6px 0 12px;">De: <b>${m.from}</b></p><hr /><div style="font-size:14.5px;line-height:1.65;white-space:pre-line;">${fillTemplate(m.body)}</div>`;
+  document.getElementById('mail-viewer').innerHTML = `<h3>${m.subject}</h3><p class="muted" style="margin:6px 0 12px;">De: <b>${m.from}</b></p><hr /><div style="font-size:14.5px;line-height:1.65;white-space:pre-line;">${fillTemplate(m.body)}</div>${accionesCorreo(m)}`;
   renderMails();
 }
 
@@ -902,7 +856,7 @@ function selectCCAA(i) {
 function renderEconomy() {
   const macros = [
     ['PIB Anual', `${state.pib >= 0 ? '+' : ''}${state.pib}%`, 'Crecimiento económico.', deltaTag(state.pib, state.prev.pib, '%')],
-    ['Tasa de Paro', `${state.paro}%`, 'Baja al subir PIB.', deltaTag(state.paro, state.prev.paro, '%', true)],
+    ['Tasa de Paro', `${state.paro.toFixed(1)}%`, 'Baja al subir PIB.', deltaTag(state.paro, state.prev.paro, '%', true)],
     ['Inflación (IPC)', `${state.inf}%`, 'Sube con el IVA alto.', ''],
     ['Deuda / PIB', `${state.deuda}%`, 'Vigilada por Bruselas.', deltaTag(state.deuda, state.prev.deuda, '%', true)],
     ['Déficit Público', `${state.deficit}%`, 'Ingresos menos gastos.', ''],
@@ -940,11 +894,11 @@ function renderTVAndX() {
       <button class="btn small ${m.status === 'CENSURADO' ? '' : 'danger'}" style="margin-top:6px;" onclick="toggleCensor(${i})">${m.status === 'CENSURADO' ? 'Levantar censura' : 'Censurar cadena'}</button>
     </div>`).join('') + state.tv.map(t => `<div class="mini-card"><strong>${t.channel} · ${t.show}</strong><p style="margin-top:4px;">${fillTemplate(t.guest)}</p></div>`).join('');
 
-  document.getElementById('social-feed').innerHTML = state.tweets.slice(0, 15).map(t => {
+  document.getElementById('social-feed').innerHTML = state.tweets.slice(0, 25).map(t => {
     const avatar = t.foto
       ? `<img class="x-avatar" src="${t.foto}" alt="${t.name}" onerror="this.outerHTML='<div class=x-avatar>${t.name.slice(0,2).toUpperCase()}</div>'" />`
       : `<div class="x-avatar">${t.name.slice(0, 2).toUpperCase()}</div>`;
-    return `<div class="x-post"><div class="x-head">${avatar}<div><div class="x-name">${t.name} ${t.verified ? '<span class="x-verified">✔</span>' : ''}</div><div class="x-handle">${t.handle}</div></div></div><div class="x-body">${t.text}</div><div class="x-stats"><span>💬 ${t.replies}</span><span>🔁 ${t.rt}</span><span>❤️ ${t.likes}</span><span>👁 ${t.views}</span></div></div>`;
+    return `<div class="x-post"><div class="x-head">${avatar}<div><div class="x-name">${t.name} ${t.verified ? '<span class="x-verified">✔</span>' : ''} ${t.viral ? '<span class="pill">🔥 Viral</span>' : ''}</div><div class="x-handle">${t.handle}</div></div></div><div class="x-body">${t.text}</div><div class="x-stats"><span>💬 ${t.replies}</span><span>🔁 ${t.rt}</span><span>❤️ ${t.likes}</span><span>👁 ${t.views}</span></div></div>`;
   }).join('');
 }
 

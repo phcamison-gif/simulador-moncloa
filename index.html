@@ -114,6 +114,7 @@
     <div class="layout">
       <nav class="glass sidebar">
         <button class="nav-btn active" data-tab="resumen">Resumen y Congreso</button>
+        <button class="nav-btn" data-tab="politica">Política y Elecciones</button>
         <button class="nav-btn" data-tab="noticias">Prensa (Artículos)</button>
         <button class="nav-btn" data-tab="buzon">Buzón de Correos <span id="mail-count" class="pill">0</span></button>
         <button class="nav-btn" data-tab="ccaa">Autonomías (Mapa)</button>
@@ -150,6 +151,33 @@
                 <p class="muted">No hay ninguna crisis bloqueando el turno. Pulsa <b>+1 Sem</b> para avanzar la legislatura.</p>
               </div>
             </div>
+          </div>
+        </section>
+
+        <!-- POLÍTICA Y ELECCIONES -->
+        <section id="tab-politica" class="tab">
+          <div class="grid-2">
+            <div class="glass card"><h3>Legislatura</h3><div id="pol-estado" class="info-stack"></div></div>
+            <div class="glass card"><h3>Tu programa</h3><div id="pol-promesas" class="info-stack"></div></div>
+          </div>
+          <div class="glass card">
+            <h3>Agenda semanal</h3>
+            <p class="help-text">Cada actividad cuesta 1 acción y solo puede hacerse una vez por semana.</p>
+            <div class="inline-form cab-form">
+              <select id="ag-ccaa"></select>
+              <button class="btn" onclick="accionAgenda('mitin')">Mitin</button>
+              <button class="btn" onclick="accionAgenda('visita')">Visita (-150M€)</button>
+              <button class="btn" onclick="accionAgenda('entrevista')">Entrevista TV</button>
+              <button class="btn" onclick="accionAgenda('cumbre')">Cumbre UE</button>
+            </div>
+            <div class="inline-form cab-form">
+              <select id="ag-partido"></select>
+              <button class="btn" onclick="accionAgenda('reunion')">Reunirse con el partido</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="glass card"><h3>Socios y exigencias</h3><div id="pol-socios"></div></div>
+            <div class="glass card"><h3>Encuestas (escaños)</h3><div id="pol-encuestas"></div></div>
           </div>
         </section>
 
@@ -272,6 +300,16 @@
             </div>
             <div class="glass card x-panel">
               <h3 style="margin-bottom:10px;">𝕏 · Tendencias en España</h3>
+              <div class="red-panel">
+                <div id="red-lista"></div>
+                <select id="red-tendencia"></select>
+                <div class="cab-actions">
+                  <button class="btn small primary" onclick="publicar('anunciar')">📣 Anunciar</button>
+                  <button class="btn small" onclick="publicar('perdon')">🙏 Pedir perdón</button>
+                  <button class="btn small" onclick="publicar('atacar')">⚔️ Atacar</button>
+                  <button class="btn small" onclick="publicar('desmentir')">🛡 Desmentir (-1 acc)</button>
+                </div>
+              </div>
               <div id="social-feed" class="x-feed"></div>
             </div>
           </div>
@@ -301,6 +339,9 @@
 
   <script src="mapa-espana.js"></script>
   <script src="ministerios.js"></script>
+  <script src="politica.js"></script>
+  <script src="contenido.js"></script>
+  <script src="eventos.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
