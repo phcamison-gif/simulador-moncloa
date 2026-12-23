@@ -236,13 +236,28 @@
         <!-- 6. CONSEJO DE MINISTROS -->
         <section id="tab-ministros" class="tab">
           <div class="glass card">
+            <h3>Reestructurar el Gobierno</h3>
+            <p class="help-text">Cada operación consume 1 acción y muestra sus consecuencias antes de confirmar.</p>
+            <div class="inline-form cab-form">
+              <select id="cab-new-area"></select>
+              <input id="cab-new-name" type="text" placeholder="Nombre (opcional)" />
+              <button class="btn primary" onclick="crearMinisterio()">Crear ministerio</button>
+            </div>
+            <div class="inline-form cab-form">
+              <select id="cab-merge-a"></select>
+              <select id="cab-merge-b"></select>
+              <button class="btn" onclick="fusionarMinisterios()">Fusionar</button>
+            </div>
+          </div>
+          <div class="glass card">
             <h3>Consejo de Ministros Actual</h3>
-            <p class="help-text"><b>Cómo influyen sus atributos:</b> La <i>Competencia</i> mejora el área económica/social de su ministerio; el <i>Carisma</i> amortigua las críticas en prensa; la <i>Lealtad</i> evita filtraciones y dimisiones; el <i>Riesgo UCO</i> es la probabilidad semanal de que salte una trama de corrupción en su cartera.</p>
+            <p class="help-text">La <i>Competencia</i> mejora su área (baja con fusiones y recortes); la <i>Lealtad</i> evita filtraciones; el <i>Riesgo UCO</i> es la probabilidad de escándalo.</p>
+            <div id="cabinet-alert"></div>
             <div id="ministers-grid" class="grid-3"></div>
           </div>
           <div class="glass card">
             <h3>Cantera de candidatos de tu partido</h3>
-            <p class="help-text">Hacer un cambio de ministro consume 1 acción semanal. Compara sus atributos antes de relevar al actual.</p>
+            <p class="help-text">Un nombramiento consume 1 acción semanal.</p>
             <div id="candidates-grid" class="grid-3"></div>
           </div>
         </section>
@@ -284,6 +299,8 @@
     </div>
   </div>
 
+  <script src="mapa-espana.js"></script>
+  <script src="ministerios.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
